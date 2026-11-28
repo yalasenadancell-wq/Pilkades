@@ -1,7 +1,8 @@
-import { CheckCircle2, Clock, Radio } from 'lucide-react';
-import { useState } from 'react';
-import { PILKADES_CONFIG, type StatusTahapan } from '../data/pilkadesConfig';
-import { filterTahapanByStatus, getTahapanSummary } from '../utils/countdown';
+import { CheckCircle2, ChevronLeft, ChevronRight, Clock, Radio } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { PILKADES_CONFIG, type StatusTahapan, type TahapanPilkades } from '../data/pilkadesConfig';
+
+const AUTO_SLIDE_INTERVAL_MS = 3000;
 
 function StatusBadge({ status }: { status: StatusTahapan }) {
   if (status === 'selesai') {
@@ -34,19 +35,106 @@ function StatusBadge({ status }: { status: StatusTahapan }) {
 }
 
 export function JadwalSection() {
-  const [statusFilter, setStatusFilter] = useState<'semua' | StatusTahapan>('semua');
-  const allStages = PILKADES_CONFIG.jadwalTahapan;
-  const summary = getTahapanSummary(allStages);
-  const visibleStages = filterTahapanByStatus(allStages, statusFilter);
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const tabListRef = useRef<HTMLDivElement>(null);
+  const programmaticTargetRef = useRef<number | null>(null);
+  const scrollResetTimerRef = useRef<number | null>(null);
+
+  const allStages: TahapanPilkades[] = PILKADES_CONFIG.jadwalTahapan;
+  const totalSlides = allStages.length;
+
+  useEffect(() => {
+    return () => {
+      if (scrollResetTimerRef.current !== null) {
+        window.clearTimeout(scrollResetTimerRef.current);
+      }
+    };
+  }, []);
+
+  const goToSlide = (index: number) => {
+    if (totalSlides === 0) return;
+    const normalized = ((index % totalSlides) + totalSlides) % totalSlides;
+    setActiveSlide(normalized);
+    const track = trackRef.current;
+    if (!track) return;
+
+    programmaticTargetRef.current = normalized;
+    if (scrollResetTimerRef.current !== null) {
+      window.clearTimeout(scrollResetTimerRef.current);
+    }
+    scrollResetTimerRef.current = window.setTimeout(() => {
+      programmaticTargetRef.current = null;
+      scrollResetTimerRef.current = null;
+    }, 650);
+
+    track.scrollTo({ left: normalized * track.clientWidth, behavior: 'smooth' });
+  };
+
+  useEffect(() => {
+    if (totalSlides <= 1 || isPaused) return;
+    const timer = window.setTimeout(() => {
+      const next = (activeSlide + 1) % totalSlides;
+      setActiveSlide(next);
+      const track = trackRef.current;
+      if (!track) return;
+
+      programmaticTargetRef.current = next;
+      if (scrollResetTimerRef.current !== null) {
+        window.clearTimeout(scrollResetTimerRef.current);
+      }
+      scrollResetTimerRef.current = window.setTimeout(() => {
+        programmaticTargetRef.current = null;
+        scrollResetTimerRef.current = null;
+      }, 650);
+
+      track.scrollTo({ left: next * track.clientWidth, behavior: 'smooth' });
+    }, AUTO_SLIDE_INTERVAL_MS);
+
+    return () => window.clearTimeout(timer);
+  }, [activeSlide, isPaused, totalSlides]);
+
+  useEffect(() => {
+    const tabList = tabListRef.current;
+    if (!tabList || tabList.scrollWidth <= tabList.clientWidth) return;
+    const activeTab = tabList.children[activeSlide] as HTMLElement | undefined;
+    if (!activeTab) return;
+    const targetLeft =
+      activeTab.offsetLeft - (tabList.clientWidth - activeTab.clientWidth) / 2;
+    tabList.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+  }, [activeSlide]);
+
+  const handleTrackScroll = () => {
+    const track = trackRef.current;
+    if (!track || track.clientWidth === 0) return;
+
+    const target = programmaticTargetRef.current;
+    if (target !== null) {
+      if (Math.abs(track.scrollLeft - target * track.clientWidth) <= 2) {
+        programmaticTargetRef.current = null;
+        if (scrollResetTimerRef.current !== null) {
+          window.clearTimeout(scrollResetTimerRef.current);
+          scrollResetTimerRef.current = null;
+        }
+      }
+      return;
+    }
+
+    const index = Math.round(track.scrollLeft / track.clientWidth);
+    if (index !== activeSlide && index >= 0 && index < totalSlides) {
+      setActiveSlide(index);
+    }
+  };
 
   return (
     <section
       id="jadwal-tahapan"
-      className="border-y border-slate-200 bg-slate-50 py-16 md:py-24"
+      className="border-y border-slate-200 bg-slate-50 py-16 md:py-20"
     >
-      <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Tajuk Seksi */}
-        <div className="flex flex-col justify-between gap-6 border-b border-slate-200 pb-8 md:flex-row md:items-end">
+        <div className="border-b border-slate-200 pb-8">
           <div className="max-w-3xl">
             <p className="text-xs font-semibold uppercase tracking-widest text-[#B91C1C]">
               Linimasa Resmi Penyelenggaraan
@@ -59,136 +147,193 @@ export function JadwalSection() {
               terbuka bagi pengawasan masyarakat Desa Ngringin.
             </p>
           </div>
-
-          <div className="flex shrink-0 flex-wrap items-center gap-2 text-xs font-medium text-slate-600 sm:whitespace-nowrap sm:text-sm">
-            <span className="tabular-nums font-semibold text-emerald-800">
-              {summary.selesai} Selesai
-            </span>
-            <span aria-hidden="true">·</span>
-            <span className="tabular-nums font-semibold text-[#0B1F3A]">
-              {summary.berlangsung} Berlangsung
-            </span>
-            <span aria-hidden="true">·</span>
-            <span className="tabular-nums text-slate-600">
-              {summary.akanDatang} Akan Datang
-            </span>
-          </div>
         </div>
 
-        {/* Filter Status Tahapan */}
-        <div className="mt-7 flex flex-wrap items-center justify-between gap-4">
-          <div
-            role="group"
-            aria-label="Filter status tahapan"
-            className="inline-flex flex-wrap items-center gap-1 rounded-lg border border-slate-200 bg-white p-1"
-          >
-            {(
-              [
-                { id: 'semua', label: 'Semua Tahapan' },
-                { id: 'selesai', label: 'Selesai' },
-                { id: 'berlangsung', label: 'Sedang Berlangsung' },
-                { id: 'akan_datang', label: 'Akan Datang' },
-              ] as const
-            ).map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setStatusFilter(tab.id)}
-                className={`min-h-[40px] whitespace-nowrap rounded-md px-3.5 py-2 text-xs font-semibold transition-colors sm:text-sm ${
-                  statusFilter === tab.id
-                    ? 'bg-[#0B1F3A] text-white'
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Linimasa Vertikal 5 Tahap Utama + Sub-tahapan */}
-        <ol
-          data-testid="tahapan-timeline"
-          className="relative mt-10 space-y-6 before:absolute before:top-4 before:bottom-4 before:left-5 before:w-px before:bg-slate-300 sm:before:left-6"
+        {/* Kontrol Carousel & Stepper Tabs */}
+        <div
+          onMouseEnter={() => setIsPaused(true)}
+          onMouseLeave={() => setIsPaused(false)}
+          onTouchStart={() => setIsPaused(true)}
+          onTouchEnd={() => setIsPaused(false)}
+          onFocusCapture={() => setIsPaused(true)}
+          onBlurCapture={() => setIsPaused(false)}
         >
-          {visibleStages.map((tahap) => {
-            const isActive = tahap.status === 'berlangsung';
-            const isDone = tahap.status === 'selesai';
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-xs font-medium text-slate-500 sm:text-sm">
+              Geser atau pilih tahap · Slide otomatis tiap 3 detik
+            </p>
 
-            return (
-              <li key={tahap.id} className="relative pl-14 sm:pl-16">
-                {/* Penanda Nomor Urut Linimasa */}
-                <span
-                  aria-hidden="true"
-                  className={`absolute top-5 left-0 flex h-10 w-10 items-center justify-center rounded-full border-2 text-xs font-bold tabular-nums sm:h-12 sm:w-12 sm:text-sm ${
-                    isActive
-                      ? 'border-[#C59B27] bg-[#0B1F3A] text-[#FDE68A] shadow-sm'
-                      : isDone
-                      ? 'border-emerald-600 bg-emerald-50 text-emerald-800'
-                      : 'border-slate-300 bg-white text-slate-600'
-                  }`}
+            {totalSlides > 0 && (
+              <div className="flex items-center gap-3">
+                <strong
+                  data-testid="tahapan-slide-counter"
+                  className="text-xs font-semibold tabular-nums text-[#0B1F3A] sm:text-sm"
                 >
-                  {tahap.urutan}
-                </span>
+                  {activeSlide + 1} / {totalSlides}
+                </strong>
 
-                <div
-                  className={`rounded-xl border p-5 transition-colors sm:p-6 ${
-                    isActive
-                      ? 'border-[#0B1F3A]/40 bg-white shadow-sm'
-                      : 'border-slate-200 bg-white'
-                  }`}
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => goToSlide(activeSlide - 1)}
+                    aria-label="Tahap sebelumnya"
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-[#0B1F3A] transition-colors hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B1F3A]"
+                  >
+                    <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => goToSlide(activeSlide + 1)}
+                    aria-label="Tahap berikutnya"
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-[#0B1F3A] transition-colors hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B1F3A]"
+                  >
+                    <ChevronRight className="h-5 w-5" aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Navigasi Cepat Antar Tahap (Stepper Tabs) */}
+          {totalSlides > 1 && (
+            <div
+              ref={tabListRef}
+              role="tablist"
+              aria-label="Pilih slide tahapan"
+              className="relative mt-3 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:grid lg:grid-cols-5 lg:overflow-visible"
+            >
+              {allStages.map((tahap, index) => {
+                const isSelected = index === activeSlide;
+                return (
+                  <button
+                    key={tahap.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isSelected}
+                    onClick={() => goToSlide(index)}
+                    className={`inline-flex shrink-0 items-center gap-2 rounded-lg border px-3.5 py-2 text-left text-xs font-semibold leading-snug transition-colors sm:text-sm lg:min-w-0 ${
+                      isSelected
+                        ? 'border-[#0B1F3A] bg-[#0B1F3A] text-white shadow-xs'
+                        : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-100'
+                    }`}
+                  >
+                    <span
+                      className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold tabular-nums ${
+                        isSelected
+                          ? 'bg-[#D4AF37] text-[#0B1F3A]'
+                          : 'bg-slate-100 text-[#0B1F3A]'
+                      }`}
+                    >
+                      {tahap.urutan}
+                    </span>
+                    <span className="whitespace-nowrap lg:whitespace-normal">
+                      {tahap.namaTahapan.replace(/^Tahap\s+\d+:\s*/i, '')}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          {/* Slider Horizontal Tahapan (Swipeable & Snap per Tahap) */}
+          <div
+            role="region"
+            aria-roledescription="carousel"
+            aria-label="Slider Tahapan Pilkades"
+            aria-live="off"
+            className="mt-4"
+          >
+            <div
+              ref={trackRef}
+              data-testid="tahapan-timeline"
+              onScroll={handleTrackScroll}
+              className="flex snap-x snap-mandatory items-start overflow-x-auto scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            >
+              {allStages.map((tahap) => {
+              const isActive = tahap.status === 'berlangsung';
+              const isDone = tahap.status === 'selesai';
+
+              return (
+                <article
+                  key={tahap.id}
+                  data-testid={`tahapan-slide-${tahap.urutan}`}
+                  className="w-full shrink-0 snap-start px-0.5"
                 >
-                  {/* Header Tahap Utama */}
-                  <div className="flex flex-col justify-between gap-3 border-b border-slate-100 pb-4 sm:flex-row sm:items-start">
-                    <div>
-                      <p className="text-xs font-semibold tabular-nums text-[#991B1B] sm:text-sm">
-                        {tahap.rentangTanggal}
-                      </p>
-                      <h3 className="mt-1 text-lg font-bold text-[#0B1F3A] sm:text-xl">
-                        {tahap.namaTahapan}
-                      </h3>
-                      <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
-                        {tahap.keterangan}
-                      </p>
+                  <div
+                    className={`rounded-xl border bg-white p-5 transition-colors sm:p-7 ${
+                      isActive ? 'border-[#0B1F3A]/40 shadow-sm' : 'border-slate-200'
+                    }`}
+                  >
+                    {/* Header Tahap Utama */}
+                    <div className="flex flex-col justify-between gap-4 border-b border-slate-100 pb-5 sm:flex-row sm:items-start">
+                      <div className="flex items-start gap-4">
+                        <span
+                          aria-hidden="true"
+                          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 text-sm font-bold tabular-nums sm:h-12 sm:w-12 ${
+                            isActive
+                              ? 'border-[#C59B27] bg-[#0B1F3A] text-[#FDE68A] shadow-xs'
+                              : isDone
+                              ? 'border-emerald-600 bg-emerald-50 text-emerald-800'
+                              : 'border-slate-300 bg-slate-50 text-slate-600'
+                          }`}
+                        >
+                          {tahap.urutan}
+                        </span>
+
+                        <div>
+                          <p className="text-xs font-semibold tabular-nums text-[#991B1B] sm:text-sm">
+                            {tahap.rentangTanggal}
+                          </p>
+                          <h3 className="mt-1 text-lg font-bold text-[#0B1F3A] sm:text-xl">
+                            {tahap.namaTahapan}
+                          </h3>
+                          <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-slate-600">
+                            {tahap.keterangan}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="shrink-0">
+                        <StatusBadge status={tahap.status} />
+                      </div>
                     </div>
 
-                    <StatusBadge status={tahap.status} />
-                  </div>
-
-                  {/* Daftar Rincian Sub-Tahapan */}
-                  {tahap.subTahapan.length > 0 && (
-                    <ul className="mt-4 divide-y divide-slate-100">
-                      {tahap.subTahapan.map((sub) => (
-                        <li
-                          key={sub.id}
-                          className="flex flex-col justify-between gap-3 py-3.5 first:pt-1 last:pb-0 sm:flex-row sm:items-start"
-                        >
-                          <div className="min-w-0 flex-1">
-                            <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-                              <h4 className="text-sm font-semibold text-[#0B1F3A] sm:text-base">
-                                {sub.namaSubTahapan}
-                              </h4>
-                              <span className="text-xs font-medium tabular-nums text-[#991B1B]">
-                                {sub.rentangTanggal}
-                              </span>
+                    {/* Daftar Rincian Sub-Tahapan */}
+                    {tahap.subTahapan.length > 0 && (
+                      <ul className="mt-4 divide-y divide-slate-100">
+                        {tahap.subTahapan.map((sub) => (
+                          <li
+                            key={sub.id}
+                            className="flex flex-col justify-between gap-3 py-3.5 first:pt-1 last:pb-0 sm:flex-row sm:items-start"
+                          >
+                            <div className="min-w-0 flex-1">
+                              <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+                                <h4 className="text-sm font-semibold text-[#0B1F3A] sm:text-base">
+                                  {sub.namaSubTahapan}
+                                </h4>
+                                <span className="text-xs font-medium tabular-nums text-[#991B1B]">
+                                  {sub.rentangTanggal}
+                                </span>
+                              </div>
+                              <p className="mt-1 text-sm leading-relaxed text-slate-600">
+                                {sub.keterangan}
+                              </p>
                             </div>
-                            <p className="mt-1 text-sm leading-relaxed text-slate-600">
-                              {sub.keterangan}
-                            </p>
-                          </div>
 
-                          <div className="shrink-0 sm:pt-0.5">
-                            <StatusBadge status={sub.status} />
-                          </div>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-              </li>
-            );
-          })}
-        </ol>
+                            <div className="shrink-0 sm:pt-0.5">
+                              <StatusBadge status={sub.status} />
+                            </div>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                </article>
+              );
+            })}
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   );
