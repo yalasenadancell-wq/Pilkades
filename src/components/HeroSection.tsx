@@ -1,9 +1,13 @@
-import { ArrowRight, CalendarDays, FileCheck2, MapPin, Shield } from 'lucide-react';
+import { ArrowRight, CalendarDays, FileCheck2, Shield } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { PILKADES_CONFIG } from '../data/pilkadesConfig';
 import { calculateCountdown, padTwoDigits } from '../utils/countdown';
 
-export function HeroSection() {
+interface HeroSectionProps {
+  onOpenSyaratCalon?: () => void;
+}
+
+export function HeroSection({ onOpenSyaratCalon }: HeroSectionProps) {
   const { identitas } = PILKADES_CONFIG;
   const [imageError, setImageError] = useState(false);
   const [countdown, setCountdown] = useState(() =>
@@ -78,7 +82,13 @@ export function HeroSection() {
               </a>
 
               <a
-                href="#syarat-calon"
+                href="/syarat-calon"
+                onClick={(e) => {
+                  if (onOpenSyaratCalon) {
+                    e.preventDefault();
+                    onOpenSyaratCalon();
+                  }
+                }}
                 className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-lg border border-white/30 bg-white/10 px-6 py-3 text-sm font-semibold text-white backdrop-blur-xs transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
               >
                 <FileCheck2 className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -182,7 +192,7 @@ export function HeroSection() {
                     {identitas.jumlahTps}
                   </dd>
                 </div>
-                <div className="py-2.5">
+                <div className="pt-2.5">
                   <div className="flex items-start justify-between gap-4">
                     <dt className="shrink-0 text-slate-500">Data Pemilih Sementara</dt>
                     <dd className="text-right font-bold tabular-nums text-[#0B1F3A]">
@@ -193,10 +203,6 @@ export function HeroSection() {
                     Laki-laki: {identitas.dataPemilihSementara.lakiLaki} · Perempuan:{' '}
                     {identitas.dataPemilihSementara.perempuan}
                   </p>
-                </div>
-                <div className="flex items-start gap-2 pt-3 text-xs text-slate-600">
-                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#B91C1C]" aria-hidden="true" />
-                  <span>{identitas.lokasiPemungutanSuara}</span>
                 </div>
               </dl>
             </div>

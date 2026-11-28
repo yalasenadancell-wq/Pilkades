@@ -10,11 +10,14 @@ import { HeroSection } from './components/HeroSection';
 import { JadwalSection } from './components/JadwalSection';
 import { Navbar, type ActivePage } from './components/Navbar';
 import { PanitiaPage } from './components/PanitiaPage';
-import { SyaratCalonSection } from './components/SyaratCalonSection';
+import { SyaratCalonPage } from './components/SyaratCalonPage';
 
 function resolveInitialPage(): ActivePage {
   if (typeof window === 'undefined') return 'home';
   const path = window.location.pathname.replace(/\/+$/, '');
+  if (path === '/syarat-calon' || window.location.hash === '#/syarat-calon') {
+    return 'syarat-calon';
+  }
   if (path === '/dasar-hukum' || window.location.hash === '#/dasar-hukum') {
     return 'dasar-hukum';
   }
@@ -36,8 +39,8 @@ export default function App() {
   }, []);
 
   const handleNavigate = useCallback((page: ActivePage, sectionId?: string) => {
-    if (page === 'dasar-hukum' || page === 'susunan-panitia') {
-      const targetPath = page === 'dasar-hukum' ? '/dasar-hukum' : '/susunan-panitia';
+    if (page === 'syarat-calon' || page === 'dasar-hukum' || page === 'susunan-panitia') {
+      const targetPath = `/${page}`;
       if (window.location.pathname !== targetPath) {
         window.history.pushState({}, '', targetPath);
       }
@@ -76,8 +79,16 @@ export default function App() {
       <Navbar activePage={activePage} onNavigate={handleNavigate} />
 
       <main id="konten-utama" className="flex-1">
-        {activePage === 'dasar-hukum' ? (
-          <DasarHukumPage onBackHome={(sectionId) => handleNavigate('home', sectionId)} />
+        {activePage === 'syarat-calon' ? (
+          <SyaratCalonPage
+            onBackHome={(sectionId) => handleNavigate('home', sectionId)}
+            onOpenDasarHukum={() => handleNavigate('dasar-hukum')}
+          />
+        ) : activePage === 'dasar-hukum' ? (
+          <DasarHukumPage
+            onBackHome={(sectionId) => handleNavigate('home', sectionId)}
+            onOpenSyaratCalon={() => handleNavigate('syarat-calon')}
+          />
         ) : activePage === 'susunan-panitia' ? (
           <PanitiaPage
             onBackHome={(sectionId) => handleNavigate('home', sectionId)}
@@ -85,9 +96,8 @@ export default function App() {
           />
         ) : (
           <>
-            <HeroSection />
+            <HeroSection onOpenSyaratCalon={() => handleNavigate('syarat-calon')} />
             <JadwalSection />
-            <SyaratCalonSection onOpenDasarHukum={() => handleNavigate('dasar-hukum')} />
           </>
         )}
       </main>

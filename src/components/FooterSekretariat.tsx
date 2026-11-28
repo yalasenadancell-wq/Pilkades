@@ -130,12 +130,11 @@ export function FooterSekretariat() {
         </div>
 
         {/* Baris Hak Cipta Resmi */}
-        <div className="mt-12 flex flex-col items-start justify-between gap-3 border-t border-white/15 pt-6 text-xs text-slate-400 sm:flex-row sm:items-center">
+        <div className="mt-12 border-t border-white/15 pt-6 text-xs text-slate-400">
           <p>
             © {identitas.tahunPemilihan} {identitas.judulNavbar}, {identitas.namaKecamatan},{' '}
             {identitas.namaKabupaten}.
           </p>
-          <p>Panitia Pilkades {identitas.namaDesa} Tahun {identitas.tahunPemilihan}</p>
         </div>
       </div>
     </footer>

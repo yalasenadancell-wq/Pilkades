@@ -2,7 +2,7 @@ import { Menu, ShieldCheck, X } from 'lucide-react';
 import { useState } from 'react';
 import { PILKADES_CONFIG } from '../data/pilkadesConfig';
 
-export type ActivePage = 'home' | 'dasar-hukum' | 'susunan-panitia';
+export type ActivePage = 'home' | 'syarat-calon' | 'dasar-hukum' | 'susunan-panitia';
 
 interface NavbarProps {
   activePage: ActivePage;
@@ -80,9 +80,14 @@ export function Navbar({ activePage, onNavigate }: NavbarProps) {
             Jadwal
           </a>
           <a
-            href="#syarat-calon"
-            onClick={(e) => handleHomeSectionClick(e, 'syarat-calon')}
-            className="shrink-0 whitespace-nowrap border-b-2 border-transparent py-1 text-sm font-medium text-slate-700 transition-colors hover:border-[#B91C1C] hover:text-[#0B1F3A] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0B1F3A]"
+            href="/syarat-calon"
+            onClick={(e) => handlePageClick(e, 'syarat-calon')}
+            aria-current={activePage === 'syarat-calon' ? 'page' : undefined}
+            className={`shrink-0 whitespace-nowrap border-b-2 py-1 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0B1F3A] ${
+              activePage === 'syarat-calon'
+                ? 'border-[#B91C1C] font-semibold text-[#0B1F3A]'
+                : 'border-transparent font-medium text-slate-700 hover:border-[#B91C1C] hover:text-[#0B1F3A]'
+            }`}
           >
             Syarat Calon
           </a>
@@ -158,9 +163,14 @@ export function Navbar({ activePage, onNavigate }: NavbarProps) {
               Jadwal Tahapan
             </a>
             <a
-              href="#syarat-calon"
-              onClick={(e) => handleHomeSectionClick(e, 'syarat-calon')}
-              className="flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 hover:text-[#0B1F3A]"
+              href="/syarat-calon"
+              onClick={(e) => handlePageClick(e, 'syarat-calon')}
+              aria-current={activePage === 'syarat-calon' ? 'page' : undefined}
+              className={`flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm transition-colors ${
+                activePage === 'syarat-calon'
+                  ? 'bg-slate-100 font-semibold text-[#0B1F3A]'
+                  : 'font-medium text-slate-700 hover:bg-slate-100 hover:text-[#0B1F3A]'
+              }`}
             >
               Syarat Calon
             </a>

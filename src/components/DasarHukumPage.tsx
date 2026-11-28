@@ -4,9 +4,10 @@ import { PILKADES_CONFIG, type KategoriDasarHukum } from '../data/pilkadesConfig
 
 interface DasarHukumPageProps {
   onBackHome: (sectionId?: string) => void;
+  onOpenSyaratCalon: () => void;
 }
 
-export function DasarHukumPage({ onBackHome }: DasarHukumPageProps) {
+export function DasarHukumPage({ onBackHome, onOpenSyaratCalon }: DasarHukumPageProps) {
   const { dasarHukum, identitas, judulDasarHukum, subjudulDasarHukum } = PILKADES_CONFIG;
   const [kategoriFilter, setKategoriFilter] = useState<'semua' | KategoriDasarHukum>('semua');
   const [searchQuery, setSearchQuery] = useState('');
@@ -74,7 +75,7 @@ export function DasarHukumPage({ onBackHome }: DasarHukumPageProps) {
             </button>
             <button
               type="button"
-              onClick={() => onBackHome('syarat-calon')}
+              onClick={onOpenSyaratCalon}
               className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-white/25 bg-white/10 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
             >
               <span>Lihat Syarat Calon</span>

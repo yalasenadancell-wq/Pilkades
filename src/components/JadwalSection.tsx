@@ -38,7 +38,6 @@ export function JadwalSection() {
   const [activeSlide, setActiveSlide] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const trackRef = useRef<HTMLDivElement>(null);
-  const tabListRef = useRef<HTMLDivElement>(null);
   const programmaticTargetRef = useRef<number | null>(null);
   const scrollResetTimerRef = useRef<number | null>(null);
 
@@ -67,7 +66,7 @@ export function JadwalSection() {
     scrollResetTimerRef.current = window.setTimeout(() => {
       programmaticTargetRef.current = null;
       scrollResetTimerRef.current = null;
-    }, 650);
+    }, 950);
 
     track.scrollTo({ left: normalized * track.clientWidth, behavior: 'smooth' });
   };
@@ -87,23 +86,13 @@ export function JadwalSection() {
       scrollResetTimerRef.current = window.setTimeout(() => {
         programmaticTargetRef.current = null;
         scrollResetTimerRef.current = null;
-      }, 650);
+      }, 950);
 
       track.scrollTo({ left: next * track.clientWidth, behavior: 'smooth' });
     }, AUTO_SLIDE_INTERVAL_MS);
 
     return () => window.clearTimeout(timer);
   }, [activeSlide, isPaused, totalSlides]);
-
-  useEffect(() => {
-    const tabList = tabListRef.current;
-    if (!tabList || tabList.scrollWidth <= tabList.clientWidth) return;
-    const activeTab = tabList.children[activeSlide] as HTMLElement | undefined;
-    if (!activeTab) return;
-    const targetLeft =
-      activeTab.offsetLeft - (tabList.clientWidth - activeTab.clientWidth) / 2;
-    tabList.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
-  }, [activeSlide]);
 
   const handleTrackScroll = () => {
     const track = trackRef.current;
@@ -130,11 +119,11 @@ export function JadwalSection() {
   return (
     <section
       id="jadwal-tahapan"
-      className="border-y border-slate-200 bg-slate-50 py-16 md:py-20"
+      className="border-t border-slate-200 bg-[#F1F5F9] py-20"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Tajuk Seksi */}
-        <div className="border-b border-slate-200 pb-8">
+        <div className="border-b border-slate-300/80 pb-8">
           <div className="max-w-3xl">
             <p className="text-xs font-semibold uppercase tracking-widest text-[#B91C1C]">
               Linimasa Resmi Penyelenggaraan
@@ -158,18 +147,18 @@ export function JadwalSection() {
           onFocusCapture={() => setIsPaused(true)}
           onBlurCapture={() => setIsPaused(false)}
         >
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-            <p className="text-xs font-medium text-slate-500 sm:text-sm">
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-xs font-medium text-slate-600 sm:text-sm">
               Geser atau pilih tahap · Slide otomatis tiap 3 detik
             </p>
 
             {totalSlides > 0 && (
-              <div className="flex items-center gap-3">
+              <div className="flex w-full items-center justify-between gap-3 sm:w-auto sm:justify-end">
                 <strong
                   data-testid="tahapan-slide-counter"
                   className="text-xs font-semibold tabular-nums text-[#0B1F3A] sm:text-sm"
                 >
-                  {activeSlide + 1} / {totalSlides}
+                  Tahap {activeSlide + 1} dari {totalSlides}
                 </strong>
 
                 <div className="flex items-center gap-2">
@@ -177,7 +166,7 @@ export function JadwalSection() {
                     type="button"
                     onClick={() => goToSlide(activeSlide - 1)}
                     aria-label="Tahap sebelumnya"
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-[#0B1F3A] transition-colors hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B1F3A]"
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300/80 bg-white text-[#0B1F3A] transition-colors hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B1F3A]"
                   >
                     <ChevronLeft className="h-5 w-5" aria-hidden="true" />
                   </button>
@@ -185,7 +174,7 @@ export function JadwalSection() {
                     type="button"
                     onClick={() => goToSlide(activeSlide + 1)}
                     aria-label="Tahap berikutnya"
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-[#0B1F3A] transition-colors hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B1F3A]"
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300/80 bg-white text-[#0B1F3A] transition-colors hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B1F3A]"
                   >
                     <ChevronRight className="h-5 w-5" aria-hidden="true" />
                   </button>
@@ -197,24 +186,25 @@ export function JadwalSection() {
           {/* Navigasi Cepat Antar Tahap (Stepper Tabs) */}
           {totalSlides > 1 && (
             <div
-              ref={tabListRef}
               role="tablist"
               aria-label="Pilih slide tahapan"
-              className="relative mt-3 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:grid lg:grid-cols-5 lg:overflow-visible"
+              className="mt-3 grid grid-cols-5 gap-1.5 sm:gap-2"
             >
               {allStages.map((tahap, index) => {
                 const isSelected = index === activeSlide;
+                const stageNumber = Number(tahap.urutan);
                 return (
                   <button
                     key={tahap.id}
                     type="button"
                     role="tab"
                     aria-selected={isSelected}
+                    aria-label={tahap.namaTahapan}
                     onClick={() => goToSlide(index)}
-                    className={`inline-flex shrink-0 items-center gap-2 rounded-lg border px-3.5 py-2 text-left text-xs font-semibold leading-snug transition-colors sm:text-sm lg:min-w-0 ${
+                    className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded-lg border px-1.5 py-2 text-center text-xs font-semibold leading-snug transition-colors sm:px-3 sm:text-sm lg:flex-row lg:justify-start lg:gap-2 lg:px-3.5 lg:text-left ${
                       isSelected
                         ? 'border-[#0B1F3A] bg-[#0B1F3A] text-white shadow-xs'
-                        : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-100'
+                        : 'border-slate-300/80 bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-50'
                     }`}
                   >
                     <span
@@ -226,7 +216,10 @@ export function JadwalSection() {
                     >
                       {tahap.urutan}
                     </span>
-                    <span className="whitespace-nowrap lg:whitespace-normal">
+                    <span className="text-[11px] font-semibold lg:hidden">
+                      Tahap {stageNumber}
+                    </span>
+                    <span className="hidden lg:inline">
                       {tahap.namaTahapan.replace(/^Tahap\s+\d+:\s*/i, '')}
                     </span>
                   </button>
@@ -257,19 +250,19 @@ export function JadwalSection() {
                 <article
                   key={tahap.id}
                   data-testid={`tahapan-slide-${tahap.urutan}`}
-                  className="w-full shrink-0 snap-start px-0.5"
+                  className="w-full shrink-0 snap-start"
                 >
                   <div
                     className={`rounded-xl border bg-white p-5 transition-colors sm:p-7 ${
-                      isActive ? 'border-[#0B1F3A]/40 shadow-sm' : 'border-slate-200'
+                      isActive ? 'border-[#0B1F3A]/40 shadow-sm' : 'border-slate-300/80'
                     }`}
                   >
                     {/* Header Tahap Utama */}
-                    <div className="flex flex-col justify-between gap-4 border-b border-slate-100 pb-5 sm:flex-row sm:items-start">
-                      <div className="flex items-start gap-4">
+                    <div className="border-b border-slate-100 pb-5">
+                      <div className="mb-3 flex items-center justify-between gap-3 sm:hidden">
                         <span
                           aria-hidden="true"
-                          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 text-sm font-bold tabular-nums sm:h-12 sm:w-12 ${
+                          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 text-xs font-bold tabular-nums ${
                             isActive
                               ? 'border-[#C59B27] bg-[#0B1F3A] text-[#FDE68A] shadow-xs'
                               : isDone
@@ -279,22 +272,40 @@ export function JadwalSection() {
                         >
                           {tahap.urutan}
                         </span>
-
-                        <div>
-                          <p className="text-xs font-semibold tabular-nums text-[#991B1B] sm:text-sm">
-                            {tahap.rentangTanggal}
-                          </p>
-                          <h3 className="mt-1 text-lg font-bold text-[#0B1F3A] sm:text-xl">
-                            {tahap.namaTahapan}
-                          </h3>
-                          <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-slate-600">
-                            {tahap.keterangan}
-                          </p>
-                        </div>
+                        <StatusBadge status={tahap.status} />
                       </div>
 
-                      <div className="shrink-0">
-                        <StatusBadge status={tahap.status} />
+                      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
+                        <div className="flex items-start gap-4">
+                          <span
+                            aria-hidden="true"
+                            className={`hidden h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 text-sm font-bold tabular-nums sm:flex ${
+                              isActive
+                                ? 'border-[#C59B27] bg-[#0B1F3A] text-[#FDE68A] shadow-xs'
+                                : isDone
+                                ? 'border-emerald-600 bg-emerald-50 text-emerald-800'
+                                : 'border-slate-300 bg-slate-50 text-slate-600'
+                            }`}
+                          >
+                            {tahap.urutan}
+                          </span>
+
+                          <div>
+                            <p className="text-xs font-semibold tabular-nums text-[#991B1B] sm:text-sm">
+                              {tahap.rentangTanggal}
+                            </p>
+                            <h3 className="mt-1 text-lg font-bold text-[#0B1F3A] sm:text-xl">
+                              {tahap.namaTahapan}
+                            </h3>
+                            <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-slate-600">
+                              {tahap.keterangan}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="hidden shrink-0 sm:block">
+                          <StatusBadge status={tahap.status} />
+                        </div>
                       </div>
                     </div>
 
