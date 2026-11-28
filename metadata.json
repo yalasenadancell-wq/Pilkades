@@ -1,0 +1,8 @@
+{
+  "name": "Portal Resmi Panitia Pilkades Desa Ngringin 2027",
+  "description": "Portal informasi resmi Panitia Pemilihan Kepala Desa (Pilkades) Desa Ngringin, Kecamatan Lengkong, Kabupaten Nganjuk Tahun 2027.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

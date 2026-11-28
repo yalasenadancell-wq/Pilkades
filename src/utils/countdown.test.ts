@@ -1,0 +1,82 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  buildWhatsAppUrl,
+  calculateCountdown,
+  filterPanitia,
+  filterTahapanByStatus,
+  getInitials,
+  getTahapanSummary,
+  padTwoDigits,
+} from './countdown';
+import { PILKADES_CONFIG } from '../data/pilkadesConfig';
+
+test('calculateCountdown returns accurate days, hours, minutes, seconds before Feb 11 2027', () => {
+  const target = PILKADES_CONFIG.identitas.tanggalPemungutanSuaraISO;
+  const targetMs = new Date(target).getTime();
+  const deltaMs = ((10 * 86400) + (5 * 3600) + (12 * 60) + 30) * 1000;
+  const result = calculateCountdown(target, targetMs - deltaMs);
+
+  assert.equal(result.isExpired, false);
+  assert.equal(result.days, 10);
+  assert.equal(result.hours, 5);
+  assert.equal(result.minutes, 12);
+  assert.equal(result.seconds, 30);
+});
+
+test('calculateCountdown returns expired state when nowMs reaches target', () => {
+  const target = PILKADES_CONFIG.identitas.tanggalPemungutanSuaraISO;
+  const targetMs = new Date(target).getTime();
+  const result = calculateCountdown(target, targetMs + 1000);
+
+  assert.equal(result.isExpired, true);
+  assert.equal(result.days, 0);
+});
+
+test('padTwoDigits formats single digits with leading zero', () => {
+  assert.equal(padTwoDigits(4), '04');
+  assert.equal(padTwoDigits(18), '18');
+  assert.equal(padTwoDigits(-3), '00');
+});
+
+test('buildWhatsAppUrl normalizes Desa Ngringin WhatsApp number cleanly', () => {
+  const url = buildWhatsAppUrl('0878 4606 0522', 'Halo Panitia');
+  assert.equal(url, 'https://wa.me/6287846060522?text=Halo%20Panitia');
+});
+
+test('filterPanitia matches 13 SK members across inti and seksi categories', () => {
+  assert.equal(PILKADES_CONFIG.daftarPanitia.length, 13);
+
+  const intiOnly = filterPanitia(PILKADES_CONFIG.daftarPanitia, 'inti', '');
+  assert.equal(intiOnly.length, 4);
+  assert.equal(intiOnly[0].namaLengkap, 'ADITYA YALASENA');
+
+  const seksiKeamanan = filterPanitia(PILKADES_CONFIG.daftarPanitia, 'semua', 'keamanan');
+  assert.equal(seksiKeamanan.length, 2);
+});
+
+test('getTahapanSummary and filterTahapanByStatus match 5-stage Nganjuk schedule', () => {
+  assert.equal(PILKADES_CONFIG.jadwalTahapan.length, 5);
+  const summary = getTahapanSummary(PILKADES_CONFIG.jadwalTahapan);
+  assert.equal(summary.total, 19);
+  assert.equal(summary.selesai, 3);
+  assert.equal(summary.berlangsung, 2);
+  assert.equal(summary.akanDatang, 14);
+
+  const ongoing = filterTahapanByStatus(PILKADES_CONFIG.jadwalTahapan, 'berlangsung');
+  assert.equal(ongoing.length, 2);
+});
+
+test('getInitials extracts clean initials from SK names', () => {
+  assert.equal(getInitials('ADITYA YALASENA'), 'AY');
+  assert.equal(getInitials('MOCH. HADI PUNOMO'), 'HP');
+  assert.equal(getInitials('SIDIN'), 'SI');
+});
+
+test('syaratCalon and dasarHukum match official Nganjuk 2027 requirements', () => {
+  assert.equal(PILKADES_CONFIG.syaratCalon.syaratUtama.length, 8);
+  assert.equal(PILKADES_CONFIG.syaratCalon.syaratKhusus.length, 7);
+  assert.equal(PILKADES_CONFIG.dasarHukum.length, 12);
+  assert.equal(PILKADES_CONFIG.dasarHukum[0].huruf, 'a');
+  assert.equal(PILKADES_CONFIG.dasarHukum[11].huruf, 'l');
+});
