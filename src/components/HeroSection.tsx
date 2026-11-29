@@ -4,10 +4,11 @@ import { PILKADES_CONFIG } from '../data/pilkadesConfig';
 import { calculateCountdown, padTwoDigits } from '../utils/countdown';
 
 interface HeroSectionProps {
+  onOpenJadwal?: () => void;
   onOpenSyaratCalon?: () => void;
 }
 
-export function HeroSection({ onOpenSyaratCalon }: HeroSectionProps) {
+export function HeroSection({ onOpenJadwal, onOpenSyaratCalon }: HeroSectionProps) {
   const { identitas } = PILKADES_CONFIG;
   const [imageError, setImageError] = useState(false);
   const [countdown, setCountdown] = useState(() =>
@@ -70,11 +71,17 @@ export function HeroSection({ onOpenSyaratCalon }: HeroSectionProps) {
               {identitas.slogan}
             </p>
 
-            {/* Tombol Aksi Cepat */}
-            <div className="mt-8 flex flex-wrap items-center gap-4">
+            {/* Tombol Aksi Cepat (Lebar Sejajar Sama Panjang) */}
+            <div className="mt-8 grid grid-cols-1 gap-3 sm:inline-grid sm:grid-cols-2 sm:gap-4">
               <a
-                href="#jadwal-tahapan"
-                className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-lg bg-[#B91C1C] px-6 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#991B1B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
+                href="/jadwal"
+                onClick={(e) => {
+                  if (onOpenJadwal) {
+                    e.preventDefault();
+                    onOpenJadwal();
+                  }
+                }}
+                className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[#B91C1C] px-6 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#991B1B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
               >
                 <CalendarDays className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>Lihat Jadwal Tahapan</span>
@@ -89,16 +96,12 @@ export function HeroSection({ onOpenSyaratCalon }: HeroSectionProps) {
                     onOpenSyaratCalon();
                   }
                 }}
-                className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-lg border border-white/30 bg-white/10 px-6 py-3 text-sm font-semibold text-white backdrop-blur-xs transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
+                className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-white/30 bg-white/10 px-6 py-3 text-sm font-semibold text-white backdrop-blur-xs transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
               >
                 <FileCheck2 className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>Syarat Calon</span>
               </a>
             </div>
-
-            <p className="mt-8 text-xs leading-relaxed text-slate-300 sm:text-sm">
-              Dasar Pembentukan: {identitas.dasarHukumSingkat}
-            </p>
           </div>
 
           {/* Kolom Kanan: Panel Hitung Mundur Resmi Menuju Pemungutan Suara */}
@@ -178,31 +181,19 @@ export function HeroSection({ onOpenSyaratCalon }: HeroSectionProps) {
                 </div>
               )}
 
-              {/* Ringkasan Operasional & Data Pemilih Sementara */}
-              <dl className="divide-y divide-slate-100 text-sm">
-                <div className="flex items-start justify-between gap-4 py-2.5">
+              {/* Ringkasan Operasional */}
+              <dl className="divide-y divide-slate-100 text-[13px] sm:text-sm">
+                <div className="flex items-center justify-between gap-2 py-2.5 sm:gap-4">
                   <dt className="shrink-0 text-slate-500">Waktu Pencoblosan</dt>
-                  <dd className="text-right font-semibold tabular-nums text-slate-900">
+                  <dd className="whitespace-nowrap text-right font-semibold tabular-nums text-slate-900">
                     {identitas.jamPemungutanSuara}
                   </dd>
                 </div>
-                <div className="flex items-start justify-between gap-4 py-2.5">
+                <div className="flex items-center justify-between gap-2 pt-2.5 sm:gap-4">
                   <dt className="shrink-0 text-slate-500">Jumlah TPS</dt>
-                  <dd className="text-right font-semibold text-slate-900">
+                  <dd className="whitespace-nowrap text-right font-semibold text-slate-900">
                     {identitas.jumlahTps}
                   </dd>
-                </div>
-                <div className="pt-2.5">
-                  <div className="flex items-start justify-between gap-4">
-                    <dt className="shrink-0 text-slate-500">Data Pemilih Sementara</dt>
-                    <dd className="text-right font-bold tabular-nums text-[#0B1F3A]">
-                      Total {identitas.dataPemilihSementara.total} Pemilih
-                    </dd>
-                  </div>
-                  <p className="mt-1 text-right text-xs font-medium tabular-nums text-slate-600">
-                    Laki-laki: {identitas.dataPemilihSementara.lakiLaki} · Perempuan:{' '}
-                    {identitas.dataPemilihSementara.perempuan}
-                  </p>
                 </div>
               </dl>
             </div>

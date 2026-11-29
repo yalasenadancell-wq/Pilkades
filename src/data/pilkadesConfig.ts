@@ -25,8 +25,6 @@ export interface AnggotaPanitia {
   jabatan: string;
   /** Pengelompokan untuk filter: 'inti' (Ketua/Wakil/Sekretaris/Bendahara) atau 'seksi' */
   kategori: KategoriPanitia;
-  /** Bidang tugas singkat */
-  bidangTugas: string;
   /**
    * Opsional: isi dengan path atau URL foto resmi jika sudah tersedia
    * Contoh: "/foto-panitia/ketua.jpg" — biarkan null untuk memakai avatar netral.
@@ -133,15 +131,9 @@ export const PILKADES_CONFIG = {
     tanggalPemungutanSuaraTeks: 'Kamis, 11 Februari 2027',
     jamPemungutanSuara: '07.00 – 13.00 WIB',
     lokasiPemungutanSuara: '3 TPS Wilayah Desa Ngringin (1 Dusun 1 TPS)',
-    jumlahTps: '3 TPS (1 Dusun 1 TPS)',
-    dataPemilihSementara: {
-      lakiLaki: '1.469',
-      perempuan: '1.483',
-      total: '2.952',
-    },
+    jumlahTps: '3 TPS',
     dasarHukumSingkat:
       'Keputusan BPD Desa Ngringin Nomor 400.10.2/1/K/BPD/411.507.09/2026 (24 Agustus 2026)',
-    ketuaBpd: 'Wawan Subagyo',
     logoUrl: '/assets/aistudio/Panitia-Pilkades-1536x1152_28149ee3.png',
     heroImageUrl: '/src/assets/images/hero_balai_desa_1795837684419.jpg',
   },
@@ -158,8 +150,6 @@ export const PILKADES_CONFIG = {
       namaLengkap: 'ADITYA YALASENA',
       jabatan: 'Ketua',
       kategori: 'inti',
-      bidangTugas:
-        'Penanggung jawab umum seluruh tahapan penyelenggaraan Pemilihan Kepala Desa Ngringin Tahun 2027.',
       fotoUrl: null,
     },
     {
@@ -168,8 +158,6 @@ export const PILKADES_CONFIG = {
       namaLengkap: 'AGUS DWI WANTORO',
       jabatan: 'Wakil Ketua',
       kategori: 'inti',
-      bidangTugas:
-        'Koordinasi operasional antar seksi dan supervisi kelancaran pelaksanaan di setiap TPS dusun.',
       fotoUrl: null,
     },
     {
@@ -178,8 +166,6 @@ export const PILKADES_CONFIG = {
       namaLengkap: 'YUNITA SYAKIDATUS R',
       jabatan: 'Sekretaris',
       kategori: 'inti',
-      bidangTugas:
-        'Administrasi persuratan resmi, berita acara rapat pleno, dokumentasi berkas bakal calon, dan arsip panitia.',
       fotoUrl: null,
     },
     {
@@ -188,8 +174,6 @@ export const PILKADES_CONFIG = {
       namaLengkap: 'SIDIN',
       jabatan: 'Bendahara',
       kategori: 'inti',
-      bidangTugas:
-        'Pengelolaan anggaran biaya penyelenggaraan Pilkades serta penyusunan laporan pertanggungjawaban keuangan.',
       fotoUrl: null,
     },
     {
@@ -198,8 +182,6 @@ export const PILKADES_CONFIG = {
       namaLengkap: 'SUYONO',
       jabatan: 'Seksi Pendaftaran Pemilih',
       kategori: 'seksi',
-      bidangTugas:
-        'Pemutakhiran data pemilih sementara (DPS), pencatatan pemilih tambahan, hingga penetapan Daftar Pemilih Tetap (DPT).',
       fotoUrl: null,
     },
     {
@@ -208,8 +190,6 @@ export const PILKADES_CONFIG = {
       namaLengkap: 'SARTINI',
       jabatan: 'Seksi Pendaftaran Pemilih',
       kategori: 'seksi',
-      bidangTugas:
-        'Verifikasi data kependudukan warga pemilih di tingkat dusun serta layanan tanggapan masyarakat atas DPS.',
       fotoUrl: null,
     },
     {
@@ -218,8 +198,6 @@ export const PILKADES_CONFIG = {
       namaLengkap: 'ANDIKA ARMADANI',
       jabatan: 'Seksi Pendaftaran Pemilih',
       kategori: 'seksi',
-      bidangTugas:
-        'Rekapitulasi data pemilih per TPS dan penyiapan daftar hadir serta surat undangan memilih bagi warga.',
       fotoUrl: null,
     },
     {
@@ -228,8 +206,6 @@ export const PILKADES_CONFIG = {
       namaLengkap: 'LADIONO',
       jabatan: 'Seksi Umum dan Perlengkapan',
       kategori: 'seksi',
-      bidangTugas:
-        'Pengadaan sarana prasarana sekretariat, logistik TPS, bilik suara, kotak suara, dan perlengkapan pencoblosan.',
       fotoUrl: null,
     },
     {
@@ -238,8 +214,6 @@ export const PILKADES_CONFIG = {
       namaLengkap: 'KHOLIT FATHONI',
       jabatan: 'Seksi Umum dan Perlengkapan',
       kategori: 'seksi',
-      bidangTugas:
-        'Penataan lokasi TPS di tiap dusun, distribusi logistik pemungutan suara, dan pemeliharaan perlengkapan panitia.',
       fotoUrl: null,
     },
     {
@@ -248,8 +222,6 @@ export const PILKADES_CONFIG = {
       namaLengkap: 'SARMADI',
       jabatan: 'Seksi Konsumsi',
       kategori: 'seksi',
-      bidangTugas:
-        'Penyediaan dan pengaturan konsumsi rapat pleno, verifikasi berkas, sosialisasi, serta hari pemungutan suara.',
       fotoUrl: null,
     },
     {
@@ -258,8 +230,6 @@ export const PILKADES_CONFIG = {
       namaLengkap: 'HERI KORNIADI',
       jabatan: 'Seksi Publikasi dan Dokumentasi',
       kategori: 'seksi',
-      bidangTugas:
-        'Publikasi pengumuman resmi tahapan, pengelolaan informasi masyarakat, serta dokumentasi seluruh rangkaian Pilkades.',
       fotoUrl: null,
     },
     {
@@ -268,8 +238,6 @@ export const PILKADES_CONFIG = {
       namaLengkap: 'MOCH. HADI PUNOMO',
       jabatan: 'Seksi Keamanan',
       kategori: 'seksi',
-      bidangTugas:
-        'Pengamanan sekretariat panitia, masa kampanye, masa tenang, serta koordinasi bersama Linmas, Babinsa, dan Bhabinkamtibmas.',
       fotoUrl: null,
     },
     {
@@ -278,8 +246,6 @@ export const PILKADES_CONFIG = {
       namaLengkap: 'KUSNAN',
       jabatan: 'Seksi Keamanan',
       kategori: 'seksi',
-      bidangTugas:
-        'Penjagaan ketertiban proses pemungutan dan penghitungan suara di 3 TPS agar berjalan aman dan kondusif.',
       fotoUrl: null,
     },
   ] satisfies AnggotaPanitia[],
@@ -408,7 +374,7 @@ export const PILKADES_CONFIG = {
           namaSubTahapan: 'Penyusunan DPS',
           rentangTanggal: 's.d. 17 Januari 2027',
           keterangan:
-            'Pemutakhiran Daftar Pemilih Sementara oleh Panitia Desa (data sementara: 1.469 Laki-laki, 1.483 Perempuan, total 2.952 pemilih).',
+            'Pemutakhiran Daftar Pemilih Sementara oleh Panitia Pemilihan Kepala Desa Ngringin.',
           status: 'berlangsung',
         },
         {
@@ -612,7 +578,7 @@ export const PILKADES_CONFIG = {
     nomorTeleponTampil: '0878 4606 0522',
     pesanWhatsAppDefault:
       'Assalamualaikum / Selamat pagi Panitia Pilkades Desa Ngringin 2027, saya ingin menanyakan informasi terkait tahapan Pilkades.',
-    emailResmi: 'panitia.pilkades@ngringin-lengkong.desa.id',
+    emailResmi: 'sekretariat@pilkades-ngringin.web.id',
     catatanLayanan:
       'Layanan informasi daftar pemilih sementara (DPS), persyaratan pendaftaran bakal calon, dan teknis 3 TPS dilayani langsung oleh Sekretariat Panitia.',
   },

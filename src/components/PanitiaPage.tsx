@@ -5,6 +5,7 @@ import { filterPanitia, getInitials } from '../utils/countdown';
 
 interface PanitiaPageProps {
   onBackHome: (sectionId?: string) => void;
+  onOpenJadwal: () => void;
   onOpenDasarHukum: () => void;
 }
 
@@ -46,7 +47,7 @@ function PanitiaAvatar({ member }: { member: AnggotaPanitia }) {
   );
 }
 
-export function PanitiaPage({ onBackHome, onOpenDasarHukum }: PanitiaPageProps) {
+export function PanitiaPage({ onBackHome, onOpenJadwal, onOpenDasarHukum }: PanitiaPageProps) {
   const [kategori, setKategori] = useState<'semua' | KategoriPanitia>('semua');
   const [query, setQuery] = useState('');
 
@@ -79,10 +80,6 @@ export function PanitiaPage({ onBackHome, onOpenDasarHukum }: PanitiaPageProps) 
                 <Users className="h-4 w-4 text-[#D4AF37]" aria-hidden="true" />
                 <span>{daftarPanitia.length} Personel Panitia Resmi</span>
               </span>
-              <span aria-hidden="true" className="hidden text-slate-400 sm:inline">
-                ·
-              </span>
-              <span className="text-slate-200">Ketua BPD: {identitas.ketuaBpd}</span>
             </div>
           </div>
 
@@ -104,7 +101,7 @@ export function PanitiaPage({ onBackHome, onOpenDasarHukum }: PanitiaPageProps) 
           <div className="mt-7 flex flex-wrap items-center gap-3">
             <button
               type="button"
-              onClick={() => onBackHome('jadwal-tahapan')}
+              onClick={onOpenJadwal}
               className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#B91C1C] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#991B1B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
             >
               <CalendarDays className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -214,23 +211,16 @@ export function PanitiaPage({ onBackHome, onOpenDasarHukum }: PanitiaPageProps) 
               {filteredMembers.map((member) => (
                 <article
                   key={member.id}
-                  className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-6 transition-colors hover:border-slate-300"
+                  className="flex items-center gap-4 rounded-xl border border-slate-200 bg-white p-5 transition-colors hover:border-slate-300"
                 >
-                  <div>
-                    <div className="flex items-start gap-4">
-                      <PanitiaAvatar member={member} />
-                      <div className="min-w-0 flex-1">
-                        <p className="text-xs font-semibold uppercase tracking-wide text-[#991B1B]">
-                          No. {String(member.nomorUrut).padStart(2, '0')} · {member.jabatan}
-                        </p>
-                        <h2 className="mt-1 text-base font-bold leading-snug text-[#0B1F3A]">
-                          {member.namaLengkap}
-                        </h2>
-                      </div>
-                    </div>
-                    <p className="mt-4 border-t border-slate-200/80 pt-3.5 text-sm leading-relaxed text-slate-600">
-                      {member.bidangTugas}
+                  <PanitiaAvatar member={member} />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-[#991B1B]">
+                      No. {String(member.nomorUrut).padStart(2, '0')} · {member.jabatan}
                     </p>
+                    <h2 className="mt-1 text-base font-bold leading-snug text-[#0B1F3A]">
+                      {member.namaLengkap}
+                    </h2>
                   </div>
                 </article>
               ))}

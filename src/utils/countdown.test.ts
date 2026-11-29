@@ -9,6 +9,7 @@ import {
   getTahapanSummary,
   padTwoDigits,
 } from './countdown';
+import { buildCompactTahapanMilestones } from './tahapan';
 import { PILKADES_CONFIG } from '../data/pilkadesConfig';
 
 test('calculateCountdown returns accurate days, hours, minutes, seconds before Feb 11 2027', () => {
@@ -79,4 +80,14 @@ test('syaratCalon and dasarHukum match official Nganjuk 2027 requirements', () =
   assert.equal(PILKADES_CONFIG.dasarHukum.length, 12);
   assert.equal(PILKADES_CONFIG.dasarHukum[0].huruf, 'a');
   assert.equal(PILKADES_CONFIG.dasarHukum[11].huruf, 'l');
+});
+
+test('buildCompactTahapanMilestones maps 15 synced milestones across 5 stages', () => {
+  const milestones = buildCompactTahapanMilestones(PILKADES_CONFIG.jadwalTahapan);
+  assert.equal(milestones.length, 15);
+  assert.equal(milestones[0].status, 'selesai');
+  assert.equal(milestones[3].status, 'berlangsung');
+  assert.equal(milestones[9].status, 'berlangsung');
+  assert.equal(milestones[12].tanggal, '11 Februari 2027');
+  assert.equal(milestones[14].stageIndex, 4);
 });

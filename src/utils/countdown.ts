@@ -85,8 +85,7 @@ export function filterPanitia(
 
     return (
       member.namaLengkap.toLowerCase().includes(normalizedQuery) ||
-      member.jabatan.toLowerCase().includes(normalizedQuery) ||
-      member.bidangTugas.toLowerCase().includes(normalizedQuery)
+      member.jabatan.toLowerCase().includes(normalizedQuery)
     );
   });
 }

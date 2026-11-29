@@ -19,6 +19,8 @@
   body {
     font-family: var(--font-sans);
     scroll-padding-top: 5rem;
+    max-width: 100%;
+    overflow-x: clip;
   }
 
   h1, h2 {

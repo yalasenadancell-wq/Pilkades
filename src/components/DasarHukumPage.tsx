@@ -4,10 +4,15 @@ import { PILKADES_CONFIG, type KategoriDasarHukum } from '../data/pilkadesConfig
 
 interface DasarHukumPageProps {
   onBackHome: (sectionId?: string) => void;
+  onOpenJadwal: () => void;
   onOpenSyaratCalon: () => void;
 }
 
-export function DasarHukumPage({ onBackHome, onOpenSyaratCalon }: DasarHukumPageProps) {
+export function DasarHukumPage({
+  onBackHome,
+  onOpenJadwal,
+  onOpenSyaratCalon,
+}: DasarHukumPageProps) {
   const { dasarHukum, identitas, judulDasarHukum, subjudulDasarHukum } = PILKADES_CONFIG;
   const [kategoriFilter, setKategoriFilter] = useState<'semua' | KategoriDasarHukum>('semua');
   const [searchQuery, setSearchQuery] = useState('');
@@ -67,7 +72,7 @@ export function DasarHukumPage({ onBackHome, onOpenSyaratCalon }: DasarHukumPage
           <div className="mt-7 flex flex-wrap items-center gap-3">
             <button
               type="button"
-              onClick={() => onBackHome('jadwal-tahapan')}
+              onClick={onOpenJadwal}
               className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#B91C1C] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#991B1B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
             >
               <CalendarDays className="h-4 w-4 shrink-0" aria-hidden="true" />
