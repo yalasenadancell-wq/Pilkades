@@ -1,19 +1,37 @@
-import { ArrowRight, CalendarDays, FileCheck2, Shield } from 'lucide-react';
+import {
+  ArrowRight,
+  CalendarDays,
+  ChevronLeft,
+  ChevronRight,
+  FileCheck2,
+  MapPin,
+  Megaphone,
+  MessageCircle,
+  Shield,
+} from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { PILKADES_CONFIG } from '../data/pilkadesConfig';
-import { calculateCountdown, padTwoDigits } from '../utils/countdown';
+import { buildWhatsAppUrl, calculateCountdown, padTwoDigits } from '../utils/countdown';
+import { stepSlideIndex } from '../utils/tahapan';
 
 interface HeroSectionProps {
   onOpenJadwal?: () => void;
   onOpenSyaratCalon?: () => void;
 }
 
+const HERO_AUTO_SLIDE_MS = 5000;
+
 export function HeroSection({ onOpenJadwal, onOpenSyaratCalon }: HeroSectionProps) {
-  const { identitas } = PILKADES_CONFIG;
+  const { identitas, pengumumanUtama, sekretariat } = PILKADES_CONFIG;
   const [imageError, setImageError] = useState(false);
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
   const [countdown, setCountdown] = useState(() =>
     calculateCountdown(identitas.tanggalPemungutanSuaraISO)
   );
+
+  const announcementSlides = pengumumanUtama;
+  const totalSlides = 1 + announcementSlides.length;
 
   useEffect(() => {
     const intervalId = window.setInterval(() => {
@@ -23,6 +41,18 @@ export function HeroSection({ onOpenJadwal, onOpenSyaratCalon }: HeroSectionProp
     return () => window.clearInterval(intervalId);
   }, [identitas.tanggalPemungutanSuaraISO]);
 
+  useEffect(() => {
+    if (totalSlides <= 1 || isPaused) {
+      return;
+    }
+
+    const slideTimer = window.setInterval(() => {
+      setActiveSlide((prev) => stepSlideIndex(prev, 'next', totalSlides));
+    }, HERO_AUTO_SLIDE_MS);
+
+    return () => window.clearInterval(slideTimer);
+  }, [totalSlides, isPaused]);
+
   const judulDesa = identitas.namaDesa.toLowerCase().startsWith('desa ')
     ? identitas.namaDesa
     : `Desa ${identitas.namaDesa}`;
@@ -30,6 +60,9 @@ export function HeroSection({ onOpenJadwal, onOpenSyaratCalon }: HeroSectionProp
   return (
     <section
       id="beranda"
+      data-testid="hero-section"
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
       className="relative overflow-hidden bg-[#071426] text-white"
     >
       {/* Gambar Latar Balai Desa dengan Lapisan Scrim Kontras Tinggi */}
@@ -52,56 +85,211 @@ export function HeroSection({ onOpenJadwal, onOpenSyaratCalon }: HeroSectionProp
         className="relative h-1 w-full bg-gradient-to-r from-[#B91C1C] via-[#D4AF37] to-[#B91C1C]"
       />
 
-      <div className="relative mx-auto max-w-7xl px-4 py-14 sm:px-6 md:py-20 lg:px-8 lg:py-24">
+      <div className="relative mx-auto max-w-7xl px-4 py-12 sm:px-6 md:py-18 lg:px-8 lg:py-22">
         <div className="grid grid-cols-1 items-stretch gap-10 lg:grid-cols-12 lg:gap-12">
-          {/* Kolom Kiri: Identitas Resmi, Judul Utama, Slogan & Tombol Aksi */}
+          {/* Kolom Kiri: Slider Hero Utama (Slide 1) & Pengumuman Pendaftaran (Slide 2+) */}
           <div className="flex flex-col justify-center lg:col-span-7">
-            <div className="inline-flex items-center gap-2 text-xs font-semibold tracking-wide text-[#FDE68A] sm:text-sm">
-              <Shield className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>
-                {identitas.namaKecamatan} · {identitas.namaKabupaten}
-              </span>
+            <div className="grid grid-cols-1">
+              {/* Slide 1: Identitas Resmi Pemilihan Kepala Desa */}
+              <div
+                data-testid="hero-slide-0"
+                aria-hidden={activeSlide !== 0}
+                className={`col-start-1 row-start-1 flex flex-col justify-center transition-opacity duration-500 ${
+                  activeSlide === 0
+                    ? 'visible z-10 opacity-100'
+                    : 'pointer-events-none invisible z-0 opacity-0'
+                }`}
+              >
+                <div className="inline-flex items-center gap-2 text-xs font-semibold tracking-wide text-[#FDE68A] sm:text-sm">
+                  <Shield className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>
+                    {identitas.namaKecamatan} · {identitas.namaKabupaten}
+                  </span>
+                </div>
+
+                <h1 className="mt-4 text-3xl font-bold leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl">
+                  Pemilihan Kepala {judulDesa} Tahun {identitas.tahunPemilihan}
+                </h1>
+
+                <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-200 sm:text-lg">
+                  {identitas.slogan}
+                </p>
+
+                {/* Tombol Aksi Cepat (Lebar Sejajar Sama Panjang & Tombol Utama Emas) */}
+                <div className="mt-8 grid grid-cols-1 gap-3 sm:inline-grid sm:grid-cols-2 sm:gap-4">
+                  <a
+                    href="/jadwal"
+                    tabIndex={activeSlide === 0 ? 0 : -1}
+                    onClick={(e) => {
+                      if (onOpenJadwal) {
+                        e.preventDefault();
+                        onOpenJadwal();
+                      }
+                    }}
+                    className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[#D4AF37] px-6 py-3 text-sm font-bold text-[#0B1F3A] shadow-sm transition-colors hover:bg-[#FDE68A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
+                  >
+                    <CalendarDays className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>Lihat Jadwal Tahapan</span>
+                    <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  </a>
+
+                  <a
+                    href="/syarat-calon"
+                    tabIndex={activeSlide === 0 ? 0 : -1}
+                    onClick={(e) => {
+                      if (onOpenSyaratCalon) {
+                        e.preventDefault();
+                        onOpenSyaratCalon();
+                      }
+                    }}
+                    className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-white/30 bg-white/10 px-6 py-3 text-sm font-semibold text-white backdrop-blur-xs transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
+                  >
+                    <FileCheck2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>Syarat Calon</span>
+                  </a>
+                </div>
+              </div>
+
+              {/* Slide 2+: Pengumuman Resmi Panitia Pilkades */}
+              {announcementSlides.map((slide, idx) => {
+                const slideIdx = idx + 1;
+                const isActive = activeSlide === slideIdx;
+                const whatsappUrl = buildWhatsAppUrl(
+                  sekretariat.nomorWhatsApp,
+                  `Assalamualaikum / Selamat pagi Panitia Pilkades Desa Ngringin 2027, saya ingin menanyakan informasi mengenai ${slide.judul}.`
+                );
+
+                return (
+                  <div
+                    key={slide.id}
+                    data-testid={`hero-slide-${slideIdx}`}
+                    aria-hidden={!isActive}
+                    className={`col-start-1 row-start-1 flex flex-col justify-center transition-opacity duration-500 ${
+                      isActive
+                        ? 'visible z-10 opacity-100'
+                        : 'pointer-events-none invisible z-0 opacity-0'
+                    }`}
+                  >
+                    <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#FDE68A] sm:text-sm">
+                      <Megaphone className="h-4 w-4 shrink-0 text-[#D4AF37]" aria-hidden="true" />
+                      <span>{slide.label}</span>
+                    </div>
+
+                    <h2 className="mt-4 text-3xl font-bold leading-tight tracking-tight text-white sm:text-4xl lg:text-[42px]">
+                      {slide.judul}
+                    </h2>
+
+                    <div className="mt-4 flex flex-wrap items-center gap-3">
+                      <span className="inline-flex items-center gap-2 rounded-lg border border-[#D4AF37]/80 bg-gradient-to-r from-[#991B1B] to-[#B91C1C] px-4 py-2 text-sm font-bold tracking-wide text-white shadow-xs sm:text-base">
+                        <CalendarDays
+                          className="h-4 w-4 shrink-0 text-[#FDE68A]"
+                          aria-hidden="true"
+                        />
+                        <span className="tabular-nums">{slide.tanggalPelaksanaan}</span>
+                      </span>
+                    </div>
+
+                    <p className="mt-4 flex items-start gap-2 text-sm leading-relaxed text-slate-200 sm:text-base">
+                      <MapPin
+                        className="mt-1 h-4 w-4 shrink-0 text-[#D4AF37]"
+                        aria-hidden="true"
+                      />
+                      <span>
+                        {slide.tempatDanJam.includes(' · Pukul ') ? (
+                          <>
+                            {slide.tempatDanJam.split(' · Pukul ')[0]}{' '}
+                            <span className="inline-block whitespace-nowrap font-medium text-amber-100">
+                              · Pukul {slide.tempatDanJam.split(' · Pukul ')[1]}
+                            </span>
+                          </>
+                        ) : (
+                          slide.tempatDanJam
+                        )}
+                      </span>
+                    </p>
+
+                    <div className="mt-7 grid grid-cols-1 gap-3 sm:inline-grid sm:grid-cols-2 sm:gap-4">
+                      <a
+                        href="/syarat-calon"
+                        tabIndex={isActive ? 0 : -1}
+                        onClick={(e) => {
+                          if (onOpenSyaratCalon) {
+                            e.preventDefault();
+                            onOpenSyaratCalon();
+                          }
+                        }}
+                        className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[#D4AF37] px-6 py-3 text-sm font-bold text-[#0B1F3A] shadow-sm transition-colors hover:bg-[#FDE68A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
+                      >
+                        <span>{slide.ctaUtamaLabel}</span>
+                        <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      </a>
+
+                      <a
+                        href={whatsappUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        tabIndex={isActive ? 0 : -1}
+                        className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-white/30 bg-white/10 px-6 py-3 text-sm font-semibold text-white backdrop-blur-xs transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
+                      >
+                        <MessageCircle
+                          className="h-4 w-4 shrink-0 text-[#FDE68A]"
+                          aria-hidden="true"
+                        />
+                        <span>{slide.ctaSekunderLabel}</span>
+                      </a>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
 
-            <h1 className="mt-4 text-3xl font-bold leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl">
-              Pemilihan Kepala {judulDesa} Tahun {identitas.tahunPemilihan}
-            </h1>
-
-            <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-200 sm:text-lg">
-              {identitas.slogan}
-            </p>
-
-            {/* Tombol Aksi Cepat (Lebar Sejajar Sama Panjang) */}
-            <div className="mt-8 grid grid-cols-1 gap-3 sm:inline-grid sm:grid-cols-2 sm:gap-4">
-              <a
-                href="/jadwal"
-                onClick={(e) => {
-                  if (onOpenJadwal) {
-                    e.preventDefault();
-                    onOpenJadwal();
+            {/* Kontrol Navigasi Slider (Panah Kiri/Kanan & Indikator Slide) */}
+            {totalSlides > 1 && (
+              <div className="mt-7 flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setActiveSlide((prev) => stepSlideIndex(prev, 'prev', totalSlides))
                   }
-                }}
-                className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[#B91C1C] px-6 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#991B1B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
-              >
-                <CalendarDays className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>Lihat Jadwal Tahapan</span>
-                <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-              </a>
+                  aria-label="Slide sebelumnya"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/25 bg-white/10 text-white transition-colors hover:border-[#D4AF37] hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
+                >
+                  <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                </button>
 
-              <a
-                href="/syarat-calon"
-                onClick={(e) => {
-                  if (onOpenSyaratCalon) {
-                    e.preventDefault();
-                    onOpenSyaratCalon();
+                <div className="flex items-center gap-2">
+                  {Array.from({ length: totalSlides }).map((_, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => setActiveSlide(idx)}
+                      aria-label={`Tampilkan slide ${idx + 1}`}
+                      aria-current={activeSlide === idx ? 'true' : undefined}
+                      className={`h-2.5 rounded-full transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 ${
+                        activeSlide === idx
+                          ? 'w-7 bg-[#D4AF37]'
+                          : 'w-2.5 bg-white/35 hover:bg-white/60'
+                      }`}
+                    />
+                  ))}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    setActiveSlide((prev) => stepSlideIndex(prev, 'next', totalSlides))
                   }
-                }}
-                className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-white/30 bg-white/10 px-6 py-3 text-sm font-semibold text-white backdrop-blur-xs transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
-              >
-                <FileCheck2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>Syarat Calon</span>
-              </a>
-            </div>
+                  aria-label="Slide berikutnya"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/25 bg-white/10 text-white transition-colors hover:border-[#D4AF37] hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
+                >
+                  <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                </button>
+
+                <span className="ml-1 text-xs font-medium tabular-nums text-slate-300">
+                  {activeSlide + 1} / {totalSlides}
+                </span>
+              </div>
+            )}
           </div>
 
           {/* Kolom Kanan: Panel Hitung Mundur Resmi Menuju Pemungutan Suara */}

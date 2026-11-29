@@ -15,6 +15,16 @@ export type StatusTahapan = 'selesai' | 'berlangsung' | 'akan_datang';
 
 export type KategoriPanitia = 'inti' | 'seksi';
 
+export interface PengumumanSlide {
+  id: string;
+  label: string;
+  judul: string;
+  tanggalPelaksanaan: string;
+  tempatDanJam: string;
+  ctaUtamaLabel: string;
+  ctaSekunderLabel: string;
+}
+
 export interface AnggotaPanitia {
   /** Nomor urut sesuai Lampiran SK BPD */
   nomorUrut: number;
@@ -137,6 +147,23 @@ export const PILKADES_CONFIG = {
     logoUrl: '/assets/aistudio/Panitia-Pilkades-1536x1152_28149ee3.png',
     heroImageUrl: '/src/assets/images/hero_balai_desa_1795837684419.jpg',
   },
+
+  /** ------------------------------------------------------------------------
+   * 1B. BANNER PENGUMUMAN UTAMA (SLIDER MANUAL BERANDA)
+   * Tambahkan objek baru ke dalam array ini untuk menambah slide pengumuman.
+   * ------------------------------------------------------------------------- */
+  pengumumanUtama: [
+    {
+      id: 'pengumuman-pendaftaran-2027',
+      label: 'PENGUMUMAN RESMI PANITIA PILKADES',
+      judul: 'Pendaftaran Bakal Calon Kepala Desa Ngringin Tahun 2027',
+      tanggalPelaksanaan: '7 – 17 Desember 2026',
+      tempatDanJam:
+        'Sekretariat Panitia Pilkades (Kantor Desa Ngringin, Jl. Merdeka Timur No. 54) · Pukul 08.00 – 15.00 WIB',
+      ctaUtamaLabel: 'Lihat Syarat Pendaftaran',
+      ctaSekunderLabel: 'Hubungi Sekretariat',
+    },
+  ] satisfies PengumumanSlide[],
 
   /** ------------------------------------------------------------------------
    * 2. SUSUNAN & DAFTAR PANITIA PILKADES DESA NGRINGIN TAHUN 2027

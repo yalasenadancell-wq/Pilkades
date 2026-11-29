@@ -214,3 +214,18 @@ export function buildCompactTahapanMilestones(
     status: getSubStatus(tahapan, subIds, fallbackStatus),
   }));
 }
+
+/**
+ * Menghitung indeks slide berikutnya/sebelumnya secara deterministik dengan wrap-around.
+ */
+export function stepSlideIndex(
+  currentIndex: number,
+  direction: 'prev' | 'next',
+  totalSlides: number
+): number {
+  if (totalSlides <= 1) return 0;
+  const safeCurrent = ((currentIndex % totalSlides) + totalSlides) % totalSlides;
+  return direction === 'next'
+    ? (safeCurrent + 1) % totalSlides
+    : (safeCurrent - 1 + totalSlides) % totalSlides;
+}

@@ -9,7 +9,7 @@ import {
   getTahapanSummary,
   padTwoDigits,
 } from './countdown';
-import { buildCompactTahapanMilestones } from './tahapan';
+import { buildCompactTahapanMilestones, stepSlideIndex } from './tahapan';
 import { PILKADES_CONFIG } from '../data/pilkadesConfig';
 
 test('calculateCountdown returns accurate days, hours, minutes, seconds before Feb 11 2027', () => {
@@ -90,4 +90,17 @@ test('buildCompactTahapanMilestones maps 15 synced milestones across 5 stages', 
   assert.equal(milestones[9].status, 'berlangsung');
   assert.equal(milestones[12].tanggal, '11 Februari 2027');
   assert.equal(milestones[14].stageIndex, 4);
+});
+
+test('pengumumanUtama and stepSlideIndex support official registration slide and manual cycling', () => {
+  assert.ok(PILKADES_CONFIG.pengumumanUtama.length >= 1);
+  const first = PILKADES_CONFIG.pengumumanUtama[0];
+  assert.equal(first.label, 'PENGUMUMAN RESMI PANITIA PILKADES');
+  assert.equal(first.tanggalPelaksanaan, '7 – 17 Desember 2026');
+
+  assert.equal(stepSlideIndex(0, 'next', 1), 0);
+  assert.equal(stepSlideIndex(0, 'prev', 1), 0);
+  assert.equal(stepSlideIndex(0, 'next', 3), 1);
+  assert.equal(stepSlideIndex(2, 'next', 3), 0);
+  assert.equal(stepSlideIndex(0, 'prev', 3), 2);
 });
