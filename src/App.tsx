@@ -25,7 +25,12 @@ function resolveInitialPage(): ActivePage {
   if (path === '/dasar-hukum' || window.location.hash === '#/dasar-hukum') {
     return 'dasar-hukum';
   }
-  if (path === '/susunan-panitia' || window.location.hash === '#/susunan-panitia') {
+  if (
+    path === '/susunan-panitia' ||
+    path === '/panitia' ||
+    window.location.hash === '#/susunan-panitia' ||
+    window.location.hash === '#/panitia'
+  ) {
     return 'susunan-panitia';
   }
   return 'home';
