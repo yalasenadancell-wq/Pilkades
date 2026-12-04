@@ -2,7 +2,13 @@ import { Menu, ShieldCheck, X } from 'lucide-react';
 import { useState } from 'react';
 import { PILKADES_CONFIG } from '../data/pilkadesConfig';
 
-export type ActivePage = 'home' | 'jadwal' | 'syarat-calon' | 'dasar-hukum' | 'susunan-panitia';
+export type ActivePage =
+  | 'home'
+  | 'jadwal'
+  | 'syarat-calon'
+  | 'berkas-persyaratan'
+  | 'dasar-hukum'
+  | 'susunan-panitia';
 
 interface NavbarProps {
   activePage: ActivePage;
@@ -60,10 +66,10 @@ export function Navbar({ activePage, onNavigate }: NavbarProps) {
           </span>
         </a>
 
-        {/* Zona 2: 5 Tautan Navigasi Satu Baris */}
+        {/* Zona 2: Tautan Navigasi Satu Baris */}
         <nav
           aria-label="Navigasi Utama"
-          className="hidden items-center gap-6 md:flex lg:gap-7"
+          className="hidden items-center gap-4 md:flex lg:gap-6"
         >
           <a
             href="#beranda"
@@ -100,6 +106,18 @@ export function Navbar({ activePage, onNavigate }: NavbarProps) {
             }`}
           >
             Syarat Calon
+          </a>
+          <a
+            href="/berkas-persyaratan"
+            onClick={(e) => handlePageClick(e, 'berkas-persyaratan')}
+            aria-current={activePage === 'berkas-persyaratan' ? 'page' : undefined}
+            className={`shrink-0 whitespace-nowrap border-b-2 py-1 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0B1F3A] ${
+              activePage === 'berkas-persyaratan'
+                ? 'border-[#B91C1C] font-semibold text-[#0B1F3A]'
+                : 'border-transparent font-medium text-slate-700 hover:border-[#B91C1C] hover:text-[#0B1F3A]'
+            }`}
+          >
+            Persyaratan
           </a>
           <a
             href="/dasar-hukum"
@@ -193,6 +211,18 @@ export function Navbar({ activePage, onNavigate }: NavbarProps) {
               }`}
             >
               Syarat Calon
+            </a>
+            <a
+              href="/berkas-persyaratan"
+              onClick={(e) => handlePageClick(e, 'berkas-persyaratan')}
+              aria-current={activePage === 'berkas-persyaratan' ? 'page' : undefined}
+              className={`flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm transition-colors ${
+                activePage === 'berkas-persyaratan'
+                  ? 'bg-slate-100 font-semibold text-[#0B1F3A]'
+                  : 'font-medium text-slate-700 hover:bg-slate-100 hover:text-[#0B1F3A]'
+              }`}
+            >
+              Persyaratan
             </a>
             <a
               href="/dasar-hukum"

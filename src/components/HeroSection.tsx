@@ -3,26 +3,31 @@ import {
   CalendarDays,
   ChevronLeft,
   ChevronRight,
+  Download,
   FileCheck2,
   MapPin,
   Megaphone,
-  MessageCircle,
   Shield,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { PILKADES_CONFIG } from '../data/pilkadesConfig';
-import { buildWhatsAppUrl, calculateCountdown, padTwoDigits } from '../utils/countdown';
+import { calculateCountdown, padTwoDigits } from '../utils/countdown';
 import { stepSlideIndex } from '../utils/tahapan';
 
 interface HeroSectionProps {
   onOpenJadwal?: () => void;
   onOpenSyaratCalon?: () => void;
+  onOpenBerkasPersyaratan?: () => void;
 }
 
 const HERO_AUTO_SLIDE_MS = 5000;
 
-export function HeroSection({ onOpenJadwal, onOpenSyaratCalon }: HeroSectionProps) {
-  const { identitas, pengumumanUtama, sekretariat } = PILKADES_CONFIG;
+export function HeroSection({
+  onOpenJadwal,
+  onOpenSyaratCalon,
+  onOpenBerkasPersyaratan,
+}: HeroSectionProps) {
+  const { identitas, pengumumanUtama } = PILKADES_CONFIG;
   const [imageError, setImageError] = useState(false);
   const [activeSlide, setActiveSlide] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
@@ -94,29 +99,31 @@ export function HeroSection({ onOpenJadwal, onOpenSyaratCalon }: HeroSectionProp
               <div
                 data-testid="hero-slide-0"
                 aria-hidden={activeSlide !== 0}
-                className={`col-start-1 row-start-1 flex flex-col justify-center transition-opacity duration-500 ${
+                className={`col-start-1 row-start-1 flex flex-col justify-between transition-opacity duration-500 ${
                   activeSlide === 0
                     ? 'visible z-10 opacity-100'
                     : 'pointer-events-none invisible z-0 opacity-0'
                 }`}
               >
-                <div className="inline-flex items-center gap-2 text-xs font-semibold tracking-wide text-[#FDE68A] sm:text-sm">
-                  <Shield className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>
-                    {identitas.namaKecamatan} · {identitas.namaKabupaten}
-                  </span>
+                <div>
+                  <div className="inline-flex items-center gap-2 text-xs font-semibold tracking-wide text-[#FDE68A] sm:text-sm">
+                    <Shield className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>
+                      {identitas.namaKecamatan} · {identitas.namaKabupaten}
+                    </span>
+                  </div>
+
+                  <h1 className="mt-4 text-3xl font-bold leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl">
+                    Pemilihan Kepala {judulDesa} Tahun {identitas.tahunPemilihan}
+                  </h1>
+
+                  <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-200 sm:text-lg">
+                    {identitas.slogan}
+                  </p>
                 </div>
 
-                <h1 className="mt-4 text-3xl font-bold leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl">
-                  Pemilihan Kepala {judulDesa} Tahun {identitas.tahunPemilihan}
-                </h1>
-
-                <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-200 sm:text-lg">
-                  {identitas.slogan}
-                </p>
-
                 {/* Tombol Aksi Cepat (Lebar Sejajar Sama Panjang & Tombol Utama Emas) */}
-                <div className="mt-8 grid grid-cols-1 gap-3 sm:inline-grid sm:grid-cols-2 sm:gap-4">
+                <div className="mt-7 grid grid-cols-1 gap-3 sm:inline-grid sm:grid-cols-2 sm:gap-4">
                   <a
                     href="/jadwal"
                     tabIndex={activeSlide === 0 ? 0 : -1}
@@ -154,59 +161,57 @@ export function HeroSection({ onOpenJadwal, onOpenSyaratCalon }: HeroSectionProp
               {announcementSlides.map((slide, idx) => {
                 const slideIdx = idx + 1;
                 const isActive = activeSlide === slideIdx;
-                const whatsappUrl = buildWhatsAppUrl(
-                  sekretariat.nomorWhatsApp,
-                  `Assalamualaikum / Selamat pagi Panitia Pilkades Desa Ngringin 2027, saya ingin menanyakan informasi mengenai ${slide.judul}.`
-                );
 
                 return (
                   <div
                     key={slide.id}
                     data-testid={`hero-slide-${slideIdx}`}
                     aria-hidden={!isActive}
-                    className={`col-start-1 row-start-1 flex flex-col justify-center transition-opacity duration-500 ${
+                    className={`col-start-1 row-start-1 flex flex-col justify-between transition-opacity duration-500 ${
                       isActive
                         ? 'visible z-10 opacity-100'
                         : 'pointer-events-none invisible z-0 opacity-0'
                     }`}
                   >
-                    <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#FDE68A] sm:text-sm">
-                      <Megaphone className="h-4 w-4 shrink-0 text-[#D4AF37]" aria-hidden="true" />
-                      <span>{slide.label}</span>
-                    </div>
+                    <div>
+                      <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#FDE68A] sm:text-sm">
+                        <Megaphone className="h-4 w-4 shrink-0 text-[#D4AF37]" aria-hidden="true" />
+                        <span>{slide.label}</span>
+                      </div>
 
-                    <h2 className="mt-4 text-3xl font-bold leading-tight tracking-tight text-white sm:text-4xl lg:text-[42px]">
-                      {slide.judul}
-                    </h2>
+                      <h2 className="mt-4 text-3xl font-bold leading-tight tracking-tight text-white sm:text-4xl lg:text-[42px]">
+                        {slide.judul}
+                      </h2>
 
-                    <div className="mt-4 flex flex-wrap items-center gap-3">
-                      <span className="inline-flex items-center gap-2 rounded-lg border border-[#D4AF37]/80 bg-gradient-to-r from-[#991B1B] to-[#B91C1C] px-4 py-2 text-sm font-bold tracking-wide text-white shadow-xs sm:text-base">
-                        <CalendarDays
-                          className="h-4 w-4 shrink-0 text-[#FDE68A]"
+                      <div className="mt-4 flex flex-wrap items-center gap-3">
+                        <span className="inline-flex items-center gap-2 rounded-lg border border-[#D4AF37]/80 bg-gradient-to-r from-[#991B1B] to-[#B91C1C] px-4 py-2 text-sm font-bold tracking-wide text-white shadow-xs sm:text-base">
+                          <CalendarDays
+                            className="h-4 w-4 shrink-0 text-[#FDE68A]"
+                            aria-hidden="true"
+                          />
+                          <span className="tabular-nums">{slide.tanggalPelaksanaan}</span>
+                        </span>
+                      </div>
+
+                      <p className="mt-4 flex items-start gap-2 text-sm leading-relaxed text-slate-200 sm:text-base">
+                        <MapPin
+                          className="mt-1 h-4 w-4 shrink-0 text-[#D4AF37]"
                           aria-hidden="true"
                         />
-                        <span className="tabular-nums">{slide.tanggalPelaksanaan}</span>
-                      </span>
+                        <span>
+                          {slide.tempatDanJam.includes(' · Pukul ') ? (
+                            <>
+                              {slide.tempatDanJam.split(' · Pukul ')[0]}{' '}
+                              <span className="inline-block whitespace-nowrap font-medium text-amber-100">
+                                · Pukul {slide.tempatDanJam.split(' · Pukul ')[1]}
+                              </span>
+                            </>
+                          ) : (
+                            slide.tempatDanJam
+                          )}
+                        </span>
+                      </p>
                     </div>
-
-                    <p className="mt-4 flex items-start gap-2 text-sm leading-relaxed text-slate-200 sm:text-base">
-                      <MapPin
-                        className="mt-1 h-4 w-4 shrink-0 text-[#D4AF37]"
-                        aria-hidden="true"
-                      />
-                      <span>
-                        {slide.tempatDanJam.includes(' · Pukul ') ? (
-                          <>
-                            {slide.tempatDanJam.split(' · Pukul ')[0]}{' '}
-                            <span className="inline-block whitespace-nowrap font-medium text-amber-100">
-                              · Pukul {slide.tempatDanJam.split(' · Pukul ')[1]}
-                            </span>
-                          </>
-                        ) : (
-                          slide.tempatDanJam
-                        )}
-                      </span>
-                    </p>
 
                     <div className="mt-7 grid grid-cols-1 gap-3 sm:inline-grid sm:grid-cols-2 sm:gap-4">
                       <a
@@ -225,13 +230,17 @@ export function HeroSection({ onOpenJadwal, onOpenSyaratCalon }: HeroSectionProp
                       </a>
 
                       <a
-                        href={whatsappUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                        href="/berkas-persyaratan"
                         tabIndex={isActive ? 0 : -1}
+                        onClick={(e) => {
+                          if (onOpenBerkasPersyaratan) {
+                            e.preventDefault();
+                            onOpenBerkasPersyaratan();
+                          }
+                        }}
                         className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-white/30 bg-white/10 px-6 py-3 text-sm font-semibold text-white backdrop-blur-xs transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
                       >
-                        <MessageCircle
+                        <Download
                           className="h-4 w-4 shrink-0 text-[#FDE68A]"
                           aria-hidden="true"
                         />

@@ -102,10 +102,19 @@ export interface SyaratUtamaItem {
   poin?: string[];
 }
 
+export interface SyaratAdministrasiItem {
+  id: string;
+  nomor: string;
+  judul: string;
+  uraian: string;
+}
+
 export interface SyaratKhususItem {
   id: string;
+  nomor: string;
   profesi: string;
   ketentuan: string;
+  subPoin?: string[];
 }
 
 export type KategoriDasarHukum = 'peraturan' | 'keputusan_surat';
@@ -117,6 +126,19 @@ export interface DasarHukumItem {
   kategori: KategoriDasarHukum;
   tingkat: string;
   judulPeraturan: string;
+}
+
+export type KategoriBerkas = 'umum' | 'jabatan' | 'profesi';
+
+export interface BerkasPersyaratanItem {
+  id: string;
+  kode: string;
+  judul: string;
+  namaFile: string;
+  ukuranFile: string;
+  kategori: KategoriBerkas;
+  keterangan: string;
+  driveFileId: string;
 }
 
 export const PILKADES_CONFIG = {
@@ -159,9 +181,9 @@ export const PILKADES_CONFIG = {
       judul: 'Pendaftaran Bakal Calon Kepala Desa Ngringin Tahun 2027',
       tanggalPelaksanaan: '7 – 17 Desember 2026',
       tempatDanJam:
-        'Sekretariat Panitia Pilkades (Kantor Desa Ngringin, Jl. Merdeka Timur No. 54) · Pukul 08.00 – 15.00 WIB',
+        'Sekretariat Panitia Pilkades (Kantor Desa Ngringin, Jl. Merdeka Timur No. 54) · Pukul 08.00 – 14.00 WIB',
       ctaUtamaLabel: 'Lihat Syarat Pendaftaran',
-      ctaSekunderLabel: 'Hubungi Sekretariat',
+      ctaSekunderLabel: 'Unduh Berkas Pendaftaran',
     },
   ] satisfies PengumumanSlide[],
 
@@ -599,7 +621,7 @@ export const PILKADES_CONFIG = {
     alamatLengkap:
       'Kantor Desa Ngringin, Jl. Merdeka Timur No. 54, Desa Ngringin, Kec. Lengkong, Kabupaten Nganjuk, Jawa Timur 64393',
     hariPelayanan: 'Senin – Jumat',
-    jamOperasional: '08.00 – 15.00 WIB',
+    jamOperasional: '08.00 – 14.00 WIB',
     /** Format internasional tanpa tanda '+' atau spasi */
     nomorWhatsApp: '6287846060522',
     nomorTeleponTampil: '0878 4606 0522',
@@ -612,117 +634,421 @@ export const PILKADES_CONFIG = {
 
   /** ------------------------------------------------------------------------
    * 6. SYARAT & KETENTUAN CALON KEPALA DESA (KABUPATEN NGANJUK TAHUN 2027)
+   * Sumber resmi: SE Bupati Nganjuk Nomor 400.10.2/4027/411.000/2026
+   * Tanggal: 13 November 2026 (Bab IV, V, dan VI)
    * ------------------------------------------------------------------------- */
   syaratCalon: {
     judulBagian:
       'Syarat & Ketentuan Calon Kepala Desa (Pilkades Serentak Kabupaten Nganjuk Tahun 2027)',
     subjudulBagian:
-      'Persyaratan administratif dan ketentuan khusus yang wajib dipenuhi oleh seluruh bakal calon Kepala Desa sesuai peraturan perundang-undangan.',
+      'Ketentuan lengkap berdasarkan Surat Edaran Bupati Nganjuk Nomor 400.10.2/4027/411.000/2026 tanggal 13 November 2026 dan Pasal 60 Perda Kabupaten Nganjuk Nomor 6 Tahun 2026 tentang Desa.',
+    suratEdaranNomor: 'SE Bupati Nganjuk Nomor 400.10.2/4027/411.000/2026 (13 November 2026)',
+    suratEdaranPdfUrl:
+      '/assets/aistudio/update_3-11-2026_SE_PERSYARATAN_CALON_KEPALA_DESA_51a0dbc4.pdf',
     syaratUtama: [
       {
         id: 'utama-01',
         nomor: '01',
-        judul: 'Kewarganegaraan & Ketakwaan',
-        deskripsi: 'Warga Negara Indonesia (WNI) dan bertakwa kepada Tuhan Yang Maha Esa.',
+        judul: 'Warga Negara Indonesia',
+        deskripsi: 'Warga Negara Indonesia;',
       },
       {
         id: 'utama-02',
         nomor: '02',
-        judul: 'Kesetiaan Ideologi Negara',
-        deskripsi: 'Setia kepada Pancasila, UUD 1945, NKRI, dan Bhinneka Tunggal Ika.',
+        judul: 'Ketakwaan kepada Tuhan YME',
+        deskripsi: 'Bertakwa kepada Tuhan Yang Maha Esa;',
       },
       {
         id: 'utama-03',
         nomor: '03',
-        judul: 'Pendidikan Minimal',
+        judul: 'Kesetiaan Ideologi & Keutuhan NKRI',
         deskripsi:
-          'Tamat Sekolah Menengah Pertama (SMP) atau sederajat (dibuktikan ijazah dilegalisir).',
+          'Memegang teguh dan mengamalkan Pancasila, melaksanakan Undang-Undang Dasar Negara Republik Indonesia Tahun 1945, serta mempertahankan dan memelihara keutuhan Negara Kesatuan Republik Indonesia dan Bhinneka Tunggal Ika;',
       },
       {
         id: 'utama-04',
         nomor: '04',
-        judul: 'Usia Minimal',
-        deskripsi: 'Paling rendah 25 tahun pada saat mendaftar.',
+        judul: 'Pendidikan Minimal',
+        deskripsi:
+          'Berpendidikan paling rendah tamat sekolah menengah pertama (SMP) atau sederajat;',
       },
       {
         id: 'utama-05',
         nomor: '05',
-        judul: 'Kesehatan',
-        deskripsi:
-          'Berbadan sehat (dibuktikan surat keterangan dari RSUD Kabupaten Nganjuk).',
+        judul: 'Usia Minimal',
+        deskripsi: 'Berusia paling rendah 25 (dua puluh lima) tahun pada saat mendaftar;',
       },
       {
         id: 'utama-06',
         nomor: '06',
-        judul: 'Domisili',
-        deskripsi:
-          'Bersedia dicalonkan serta bersedia bertempat tinggal dan berpenduduk di desa setempat setelah dilantik.',
+        judul: 'Kesediaan Dicalonkan',
+        deskripsi: 'Bersedia dicalonkan menjadi Kepala Desa;',
       },
       {
         id: 'utama-07',
         nomor: '07',
-        judul: 'Catatan Hukum & Hak Pilih',
-        poin: [
-          'Tidak sedang menjalani hukuman pidana penjara.',
-          'Tidak sedang dicabut hak pilihnya berdasarkan putusan pengadilan berkekuatan hukum tetap.',
-          'Tidak pernah dijatuhi pidana penjara dengan ancaman hukuman 5 tahun atau lebih (kecuali sudah 5 tahun selesai menjalani pidana, mengumumkan secara jujur ke publik, dan bukan pelaku kejahatan berulang).',
-        ],
+        judul: 'Tidak Menjalani Pidana Penjara',
+        deskripsi: 'Tidak sedang menjalani hukuman pidana penjara;',
       },
       {
         id: 'utama-08',
         nomor: '08',
-        judul: 'Batas Pencalonan & Masa Jabatan',
-        poin: [
-          'Tidak mencalonkan diri di lebih dari 1 desa secara bersamaan.',
-          'Tidak pernah menjabat sebagai Kepala Desa selama 2 kali masa jabatan (kecuali memenuhi ketentuan peralihan Pasal 118 huruf a dan b UU Nomor 3 Tahun 2024 yang memberi kesempatan 1 periode lagi).',
-          'Bagi Kepala Desa petahana yang mencalonkan diri kembali, wajib sudah menyampaikan Laporan Pertanggungjawaban (LPPPD) Akhir Masa Jabatan.',
-        ],
+        judul: 'Catatan Putusan Pidana (Ancaman ≥ 5 Tahun)',
+        deskripsi:
+          'Tidak pernah dijatuhi pidana penjara berdasarkan putusan pengadilan yang telah mempunyai kekuatan hukum tetap karena melakukan tindak pidana yang diancam dengan pidana penjara paling singkat 5 (lima) tahun atau lebih, kecuali 5 (lima) tahun setelah selesai menjalani pidana penjara dan mengumumkan secara jujur dan terbuka kepada publik bahwa yang bersangkutan pernah dipidana serta bukan sebagai pelaku kejahatan berulang-ulang;',
+      },
+      {
+        id: 'utama-09',
+        nomor: '09',
+        judul: 'Hak Pilih Tidak Dicabut',
+        deskripsi:
+          'Tidak sedang dicabut hak pilihnya sesuai dengan putusan pengadilan yang telah mempunyai kekuatan hukum tetap;',
+      },
+      {
+        id: 'utama-10',
+        nomor: '10',
+        judul: 'Kesehatan Jasmani',
+        deskripsi: 'Berbadan sehat;',
+      },
+      {
+        id: 'utama-11',
+        nomor: '11',
+        judul: 'Batas Masa Jabatan Kepala Desa',
+        deskripsi:
+          'Tidak pernah menjabat sebagai Kepala Desa selama 2 (dua) kali masa jabatan, baik berturut-turut maupun tidak berturut-turut (atau memenuhi ketentuan pengecualian Pasal 118 huruf a dan b UU Nomor 3 Tahun 2024);',
+      },
+      {
+        id: 'utama-12',
+        nomor: '12',
+        judul: 'Larangan Pencalonan Ganda Antar Desa',
+        deskripsi:
+          'Tidak sedang mencalonkan diri pada lebih dari 1 (satu) Desa pada saat bersamaan pelaksanaan Pemilihan Kepala Desa serentak pada 1 (satu) kabupaten; dan',
+      },
+      {
+        id: 'utama-13',
+        nomor: '13',
+        judul: 'Laporan Akhir Masa Jabatan (Bagi Petahana)',
+        deskripsi:
+          'Sudah menyampaikan laporan pertanggungjawaban penyelenggaraan Pemerintahan Desa akhir masa jabatan bagi Kepala Desa yang mencalonkan diri kembali.',
       },
     ] satisfies SyaratUtamaItem[],
+    kelengkapanAdministrasi: [
+      {
+        id: 'adm-01',
+        nomor: '01',
+        judul: 'KTP & Bukti Kewarganegaraan WNI',
+        uraian:
+          'Salinan Kartu Tanda Penduduk dan surat keterangan bukti sebagai warga Negara Indonesia dari Dinas Kependudukan dan Catatan Sipil Kabupaten Nganjuk;',
+      },
+      {
+        id: 'adm-02',
+        nomor: '02',
+        judul: 'Surat Pernyataan Bertakwa kepada Tuhan YME',
+        uraian:
+          'Surat pernyataan bertakwa kepada Tuhan Yang Maha Esa yang dibuat oleh yang bersangkutan di atas kertas bermeterai cukup;',
+      },
+      {
+        id: 'adm-03',
+        nomor: '03',
+        judul: 'Surat Pernyataan Setia Pancasila, UUD 1945 & NKRI',
+        uraian:
+          'Surat pernyataan memegang teguh dan mengamalkan Pancasila, Undang-Undang Dasar Negara Republik Indonesia Tahun 1945, mempertahankan dan memelihara keutuhan Negara Kesatuan Republik Indonesia dan Bhinneka Tunggal Ika, yang dibuat oleh yang bersangkutan di atas kertas bermeterai cukup;',
+      },
+      {
+        id: 'adm-04',
+        nomor: '04',
+        judul: 'Legalisasi Ijazah Pendidikan Formal (SD s.d. Terakhir)',
+        uraian:
+          'Ijazah pendidikan formal dari tingkat dasar sampai dengan ijazah terakhir yang dilegalisasi oleh pejabat berwenang atau surat pernyataan dari pejabat yang berwenang dari satuan Pendidikan asal;',
+      },
+      {
+        id: 'adm-05',
+        nomor: '05',
+        judul: 'Akta Kelahiran / Surat Keterangan Kenal Lahir',
+        uraian:
+          'Akta kelahiran atau surat keterangan kenal lahir yang dilegalisir oleh Pejabat yang berwenang dari instansi yang menerbitkan;',
+      },
+      {
+        id: 'adm-06',
+        nomor: '06',
+        judul: 'Surat Pernyataan Bersedia Dicalonkan & Bertempat Tinggal',
+        uraian:
+          'Surat pernyataan bersedia dicalonkan menjadi Kepala Desa dan surat pernyataan bersedia bertempat tinggal dan berpenduduk di Desa wilayah kerjanya setelah dilantik yang dibuat oleh yang bersangkutan di atas kertas bermeterai cukup;',
+      },
+      {
+        id: 'adm-07',
+        nomor: '07',
+        judul: 'Surat Pernyataan Tidak Sedang Menjalani Pidana Penjara',
+        uraian:
+          'Surat pernyataan tidak sedang menjalani hukuman pidana penjara yang dibuat oleh yang bersangkutan di atas kertas bermeterai cukup;',
+      },
+      {
+        id: 'adm-08',
+        nomor: '08',
+        judul: 'Surat Keterangan Pengadilan Negeri (Bebas Pidana ≥ 5 Tahun)',
+        uraian:
+          'Surat keterangan dari Ketua Pengadilan Negeri bahwa tidak pernah dijatuhi pidana penjara berdasarkan putusan pengadilan yang telah mempunyai kekuatan hukum tetap karena melakukan tindak pidana yang diancam dengan pidana penjara paling singkat 5 (lima) tahun atau lebih;',
+      },
+      {
+        id: 'adm-09',
+        nomor: '09',
+        judul: 'Bukti Pengumuman ke Publik (Bagi Mantan Terpidana)',
+        uraian:
+          'Bagi Bakal Calon Kepala Desa yang telah menjalani hukuman pidana, wajib mengumumkan ke publik dengan cara yang sah sesuai ketentuan peraturan perundang-undangan;',
+      },
+      {
+        id: 'adm-10',
+        nomor: '10',
+        judul: 'Surat Keterangan Pengadilan Negeri (Hak Pilih Aktif)',
+        uraian:
+          'Surat keterangan dari Ketua Pengadilan Negeri bahwa tidak sedang dicabut hak pilihnya sesuai dengan putusan pengadilan yang telah mempunyai kekuatan hukum tetap;',
+      },
+      {
+        id: 'adm-11',
+        nomor: '11',
+        judul: 'Surat Keterangan Berbadan Sehat dari RSUD Nganjuk',
+        uraian:
+          'Surat keterangan berbadan sehat dari Rumah Sakit Umum Daerah Kabupaten Nganjuk;',
+      },
+      {
+        id: 'adm-12',
+        nomor: '12',
+        judul: 'Surat Keterangan PMD & Pernyataan Masa Jabatan Kades',
+        uraian:
+          'Surat keterangan dari Perangkat Daerah yang menyelenggarakan urusan pemerintahan yang menjadi kewenangan Daerah bidang pemberdayaan masyarakat dan Desa dan surat pernyataan dari yang bersangkutan bahwa tidak pernah menjabat sebagai Kepala Desa selama 2 (dua) kali masa jabatan baik berturut-turut/tidak berturut atau yang dikecualikan sesuai Pasal 118 huruf a dan b Undang-Undang Nomor 3 Tahun 2024 tentang Perubahan Kedua Undang-Undang Nomor 6 Tahun 2014 tentang Desa;',
+      },
+      {
+        id: 'adm-13',
+        nomor: '13',
+        judul: 'Surat Pernyataan Tidak Mencalonkan Diri Lebih dari 1 Desa',
+        uraian:
+          'Surat pernyataan tidak sedang mencalonkan diri lebih dari 1 (satu) Desa pada saat bersamaan pelaksanaan Pemilihan Kepala Desa.',
+      },
+    ] satisfies SyaratAdministrasiItem[],
     syaratKhusus: [
       {
         id: 'khusus-01',
+        nomor: '01',
         profesi: 'Kepala Desa (Petahana)',
         ketentuan:
-          'Wajib mengajukan cuti kepada Bupati melalui Camat sejak ditetapkan sebagai calon hingga penetapan calon terpilih.',
+          'Kepala Desa yang mencalonkan diri kembali melampirkan Dokumen laporan pertanggungjawaban penyelenggaraan Pemerintahan Desa akhir masa jabatan yang dilampiri Laporan Realisasi Anggaran mulai tahun pertama menjabat hingga akhir masa jabatan serta wajib mengajukan cuti kepada Bupati melalui Camat. Cuti diberikan sejak calon Kepala Desa ditetapkan sampai dengan selesainya penetapan calon Kepala Desa terpilih.',
       },
       {
         id: 'khusus-02',
-        profesi: 'Perangkat Desa',
+        nomor: '02',
+        profesi: 'Pegawai Negeri Sipil (PNS)',
         ketentuan:
-          'Wajib mengajukan cuti sejak terdaftar sebagai bakal calon dan membuat surat pernyataan mengundurkan diri sejak ditetapkan sebagai calon.',
+          'Pegawai Negeri Sipil yang mencalonkan diri wajib mendapatkan izin tertulis dan mengajukan cuti karena alasan penting dari Pejabat Pembina Kepegawaian.',
       },
       {
         id: 'khusus-03',
-        profesi: 'Penjabat (Pj) Kepala Desa',
-        ketentuan: 'Wajib mengundurkan diri sejak ditetapkan sebagai calon.',
+        nomor: '03',
+        profesi: 'Perangkat Desa',
+        ketentuan:
+          'Perangkat Desa yang mencalonkan diri wajib mengajukan cuti dan mengajukan surat pernyataan mengundurkan diri atas permintaan sendiri sebagai Perangkat Desa sejak ditetapkan sebagai calon Kepala Desa.',
       },
       {
         id: 'khusus-04',
-        profesi: 'PNS',
+        nomor: '04',
+        profesi: 'Anggota TNI & POLRI',
         ketentuan:
-          'Wajib mendapat izin tertulis dan cuti karena alasan penting dari Pejabat Pembina Kepegawaian (PPK).',
+          'Anggota Tentara Nasional Indonesia dan Kepolisian Republik Indonesia yang mencalonkan diri dalam pemilihan Kepala Desa wajib memperoleh izin dari atasan dan membuat surat pernyataan bersedia mengundurkan diri sebagai anggota Tentara Nasional Indonesia dan Kepolisian Republik Indonesia setelah ditetapkan sebagai Kepala Desa oleh Bupati.',
       },
       {
         id: 'khusus-05',
-        profesi: 'PPPK (P3K)',
+        nomor: '05',
+        profesi: 'Pegawai Pemerintah dengan Perjanjian Kerja (PPPK / P3K)',
         ketentuan:
-          'Wajib mendapat izin tertulis dari pimpinan instansi induk (Bupati untuk P3K Pemda, atau PPK instansi terkait) dan bersedia mengundurkan diri jika ditetapkan menjadi Kepala Desa.',
+          'Pegawai Pemerintah dengan Perjanjian Kerja yang mencalonkan diri dalam pemilihan Kepala Desa wajib mendapatkan izin tertulis dari pimpinan instansi induknya dengan ketentuan:',
+        subPoin: [
+          'a. Pegawai Pemerintah dengan Perjanjian Kerja di lingkungan Pemerintah Daerah, melampirkan izin tertulis dari Bupati atas usulan dari Kepala Perangkat Daerah yang bersangkutan melalui Kepala Perangkat Daerah yang melaksanakan urusan pemerintahan penunjang bidang kepegawaian;',
+          'b. Pegawai Pemerintah dengan Perjanjian Kerja di luar lingkungan Pemerintah Daerah harus ada izin tertulis dari Pejabat Pembina Kepegawaian yang bersangkutan.',
+        ],
       },
       {
         id: 'khusus-06',
-        profesi: 'TNI / POLRI & Pegawai BUMN/BUMD',
+        nomor: '06',
+        profesi: 'Penjabat (Pj) Kepala Desa',
         ketentuan:
-          'Wajib mendapat izin dari atasan dan membuat surat pernyataan bersedia mengundurkan diri/pensiun setelah ditetapkan sebagai Kepala Desa oleh Bupati.',
+          'Penjabat Kepala Desa yang mencalonkan diri sebagai Calon Kepala Desa harus mengundurkan diri dari Penjabat Kepala Desa, sejak ditetapkan sebagai calon.',
       },
       {
         id: 'khusus-07',
+        nomor: '07',
+        profesi: 'Pegawai BUMN / BUMD',
+        ketentuan:
+          'Pegawai BUMN/BUMD yang mencalonkan diri dalam pemilihan Kepala Desa wajib memperoleh izin dari atasan dan membuat surat pernyataan bersedia mengundurkan diri sebagai pegawai BUMN/BUMD setelah ditetapkan sebagai Kepala Desa oleh Bupati.',
+      },
+      {
+        id: 'khusus-08',
+        nomor: '08',
         profesi: 'Anggota BPD & Pengurus LKD',
         ketentuan:
-          'Wajib menyatakan berhenti sementara sejak ditetapkan sebagai calon sampai penetapan calon terpilih.',
+          'Anggota BPD atau pengurus Lembaga Kemasyarakatan Desa yang mencalonkan diri sebagai Calon Kepala Desa wajib menyatakan berhenti sementara terhitung sejak ditetapkan sebagai Calon Kepala Desa sampai dengan penetapan Calon terpilih.',
       },
     ] satisfies SyaratKhususItem[],
   },
+
+  /** ------------------------------------------------------------------------
+   * 6B. BERKAS PERSYARATAN PENDAFTARAN BAKAL CALON (GOOGLE DRIVE RESMI)
+   * Tautan folder resmi dan 14 template formulir Microsoft Word (.docx).
+   * ------------------------------------------------------------------------- */
+  folderBerkasDriveUrl:
+    'https://drive.google.com/drive/folders/1UyzsWHNg5CbGWtmK83pdHMqua193WG4C?usp=drive_link',
+  berkasPersyaratan: [
+    {
+      id: 'berkas-01',
+      kode: '1',
+      judul: 'Surat Permohonan Menjadi Bakal Calon Kepala Desa',
+      namaFile: '1. SURAT PERMOHONAN MENJADI BAKAL CALON KEPALA DESA.docx',
+      ukuranFile: '10 KB',
+      kategori: 'umum',
+      keterangan:
+        'Formulir surat permohonan utama pendaftaran Bakal Calon Kepala Desa Ngringin Tahun 2027.',
+      driveFileId: '1iC4esriskG8UKtg0dkcdYuqbaoFgwa6X',
+    },
+    {
+      id: 'berkas-02',
+      kode: '2',
+      judul: 'Surat Pernyataan Bertaqwa Kepada Tuhan Yang Maha Esa',
+      namaFile: '2. SURAT PERNYATAAN BERTAQWA KEPADA TUHAN YME.docx',
+      ukuranFile: '17 KB',
+      kategori: 'umum',
+      keterangan: 'Pernyataan wajib bagi seluruh bakal calon Kepala Desa.',
+      driveFileId: '1j3x2RAEjzYR9oLMNl7txoOb5A1tJh8JL',
+    },
+    {
+      id: 'berkas-03',
+      kode: '3',
+      judul:
+        'Surat Pernyataan Memegang Teguh dan Mengamalkan Pancasila, UUD 1945, NKRI & Bhinneka Tunggal Ika',
+      namaFile: '3. SURAT PERNYATAAN MEMEGANG TEGUH DAN MENGAMALKAN PANCASILA ......docx',
+      ukuranFile: '17 KB',
+      kategori: 'umum',
+      keterangan: 'Pernyataan kesetiaan terhadap ideologi negara dan keutuhan NKRI.',
+      driveFileId: '1nog1ifrd2KXEaZPSPmp0Y_VvcpSOjq-x',
+    },
+    {
+      id: 'berkas-04',
+      kode: '4',
+      judul: 'Surat Pernyataan Bersedia Dicalonkan dan Bertempat Tinggal di Desa Setempat',
+      namaFile: '4. SURAT PERNYATAAN BERSEDIA DICALONKAN DAN BERTEMPAT TINGGAL.docx',
+      ukuranFile: '16 KB',
+      kategori: 'umum',
+      keterangan:
+        'Pernyataan kesediaan dicalonkan serta berdomisili dan berpenduduk di Desa Ngringin setelah dilantik.',
+      driveFileId: '1SNLJ4HJQUxov9SIg400WCViRSt3iCBgh',
+    },
+    {
+      id: 'berkas-05',
+      kode: '5',
+      judul: 'Surat Pernyataan Tidak Sedang Menjalani Hukuman Pidana Penjara',
+      namaFile: '5. SURAT PERNYATAAN TIDAK SEDANG MENJALANI HUKUMAN PIDANA PENJARA.docx',
+      ukuranFile: '17 KB',
+      kategori: 'umum',
+      keterangan: 'Pernyataan pemenuhan syarat catatan hukum bakal calon.',
+      driveFileId: '1GYStyOgEWnS0bx5QaI9i0qHYjQI2YLAn',
+    },
+    {
+      id: 'berkas-06a',
+      kode: '6a',
+      judul: 'Surat Pernyataan Tidak Pernah Menjabat 2 Kali Masa Jabatan',
+      namaFile: '6a. SURAT PERNYATAAN TIDAK PERNAH MENJABAT 2 KALI MASA JABATAN.docx',
+      ukuranFile: '18 KB',
+      kategori: 'jabatan',
+      keterangan:
+        'Digunakan oleh bakal calon yang belum pernah menjabat sebagai Kepala Desa selama 2 periode.',
+      driveFileId: '1FBRGTygo4AbulKBT9sHaDp8cl3827wAF',
+    },
+    {
+      id: 'berkas-06b',
+      kode: '6b',
+      judul: 'Surat Pernyataan Pernah Menjabat 2 Kali Masa Jabatan (Pasal 118 huruf a)',
+      namaFile: '6b. SURAT PERNYATAAN PERNAH MENJABAT 2 KALI MASA JABATAN 118(a).docx',
+      ukuranFile: '139 KB',
+      kategori: 'jabatan',
+      keterangan:
+        'Khusus pemenuhan ketentuan peralihan Pasal 118 huruf a UU Nomor 3 Tahun 2024.',
+      driveFileId: '1igCkuO6pVB6sSTWp42SnOcb21uzBPPI4',
+    },
+    {
+      id: 'berkas-06c',
+      kode: '6c',
+      judul: 'Surat Pernyataan Pernah Menjabat 2 Kali Masa Jabatan (Pasal 118 huruf b)',
+      namaFile: '6c. SURAT PERNYATAAN PERNAH MENJABAT 2 KALI MASA JABATAN 118(b).docx',
+      ukuranFile: '139 KB',
+      kategori: 'jabatan',
+      keterangan:
+        'Khusus pemenuhan ketentuan peralihan Pasal 118 huruf b UU Nomor 3 Tahun 2024.',
+      driveFileId: '1j9z30h-LUGc9sSam39bGGnq6sFSUBSIO',
+    },
+    {
+      id: 'berkas-07a',
+      kode: '7a',
+      judul: 'Perangkat Desa – Surat Pernyataan Mengundurkan Diri Sebagai Perangkat Desa',
+      namaFile:
+        '7a. PERANGKAT DESA - SURAT PERNYATAAN MENGUNDURKAN DIRI SEBAGAI PERANGKAT DESA.docx',
+      ukuranFile: '18 KB',
+      kategori: 'profesi',
+      keterangan: 'Khusus bakal calon yang berstatus Perangkat Desa.',
+      driveFileId: '1I6XJj80z6oB-Gqnyv58eK90cPXUANOfZ',
+    },
+    {
+      id: 'berkas-07b',
+      kode: '7b',
+      judul: 'BPD & LKD – Surat Pernyataan Mengundurkan Diri / Berhenti Sementara',
+      namaFile: '7b. BPD&LKD - SURAT PERNYATAAN MENGUNDURKAN DIRI SEBAGAI PERANGKAT DESA.docx',
+      ukuranFile: '18 KB',
+      kategori: 'profesi',
+      keterangan: 'Khusus bakal calon dari unsur Anggota BPD maupun Pengurus LKD.',
+      driveFileId: '1CQo986KD4Ufc16N5VfwpvrOUIXtYScMx',
+    },
+    {
+      id: 'berkas-07c',
+      kode: '7c',
+      judul: 'Pegawai BUMN & BUMD – Surat Pernyataan Mengundurkan Diri',
+      namaFile:
+        '7c. BUMN&BUMD - SURAT PERNYATAAN MENGUNDURKAN DIRI SEBAGAI PERANGKAT DESA.docx',
+      ukuranFile: '18 KB',
+      kategori: 'profesi',
+      keterangan: 'Khusus bakal calon yang bekerja sebagai pegawai BUMN atau BUMD.',
+      driveFileId: '1fuLi_LeWfBvp2iJCSDtUtp7-Hv58Knrp',
+    },
+    {
+      id: 'berkas-07d',
+      kode: '7d',
+      judul: 'TNI & POLRI – Surat Pernyataan Mengundurkan Diri / Pensiun',
+      namaFile:
+        '7d. TNI&POLRI - SURAT PERNYATAAN MENGUNDURKAN DIRI SEBAGAI PERANGKAT DESA.docx',
+      ukuranFile: '18 KB',
+      kategori: 'profesi',
+      keterangan: 'Khusus bakal calon yang berasal dari unsur TNI maupun POLRI.',
+      driveFileId: '1TdCht_d94VwIi4bRKBWgVxs0d7d0Y3LV',
+    },
+    {
+      id: 'berkas-08',
+      kode: '8',
+      judul: 'PNS & PPPK (P3K) – Form Permohonan Menjadi Kepala Desa',
+      namaFile: '8. PNS&P3K form permohonan menjadi kepala desa.docx',
+      ukuranFile: '16 KB',
+      kategori: 'profesi',
+      keterangan:
+        'Formulir permohonan izin tertulis bagi bakal calon berstatus PNS maupun PPPK (P3K).',
+      driveFileId: '1iaYXHplrAYQc2Gz7xaD2e7145aPEDNEk',
+    },
+    {
+      id: 'berkas-09',
+      kode: '9',
+      judul: 'Surat Pernyataan Tidak Mencalonkan Diri Lebih dari 1 (Satu) Desa Bersamaan',
+      namaFile:
+        '9. SURAT PERNYATAAN TIDAK SEDANG MENCALONKAN DIRI DARI 1 (SATU) DESA PADA SAAT BERSAMAAN PELAKSANAAN PEMILIHAN KEPALA DESA.docx',
+      ukuranFile: '138 KB',
+      kategori: 'umum',
+      keterangan:
+        'Pernyataan tidak mendaftar secara bersamaan pada pemilihan kepala desa di desa lain.',
+      driveFileId: '197WP3dmlVqCwBzlcZlQTyK2O_TlXEbEF',
+    },
+  ] satisfies BerkasPersyaratanItem[],
 
   /** ------------------------------------------------------------------------
    * 7. DASAR HUKUM PEMILIHAN KEPALA DESA (HALAMAN KHUSUS DASAR HUKUM)

@@ -4,6 +4,7 @@
  */
 
 import { useCallback, useEffect, useState } from 'react';
+import { BerkasPersyaratanPage } from './components/BerkasPersyaratanPage';
 import { DasarHukumPage } from './components/DasarHukumPage';
 import { FooterSekretariat } from './components/FooterSekretariat';
 import { HeroSection } from './components/HeroSection';
@@ -21,6 +22,14 @@ function resolveInitialPage(): ActivePage {
   }
   if (path === '/syarat-calon' || window.location.hash === '#/syarat-calon') {
     return 'syarat-calon';
+  }
+  if (
+    path === '/berkas-persyaratan' ||
+    path === '/persyaratan' ||
+    window.location.hash === '#/berkas-persyaratan' ||
+    window.location.hash === '#/persyaratan'
+  ) {
+    return 'berkas-persyaratan';
   }
   if (path === '/dasar-hukum' || window.location.hash === '#/dasar-hukum') {
     return 'dasar-hukum';
@@ -53,6 +62,7 @@ export default function App() {
       if (
         page === 'jadwal' ||
         page === 'syarat-calon' ||
+        page === 'berkas-persyaratan' ||
         page === 'dasar-hukum' ||
         page === 'susunan-panitia'
       ) {
@@ -117,6 +127,13 @@ export default function App() {
             onBackHome={(sectionId) => handleNavigate('home', sectionId)}
             onOpenJadwal={() => handleNavigate('jadwal')}
             onOpenDasarHukum={() => handleNavigate('dasar-hukum')}
+            onOpenBerkasPersyaratan={() => handleNavigate('berkas-persyaratan')}
+          />
+        ) : activePage === 'berkas-persyaratan' ? (
+          <BerkasPersyaratanPage
+            onBackHome={(sectionId) => handleNavigate('home', sectionId)}
+            onOpenSyaratCalon={() => handleNavigate('syarat-calon')}
+            onOpenJadwal={() => handleNavigate('jadwal')}
           />
         ) : activePage === 'dasar-hukum' ? (
           <DasarHukumPage
@@ -135,6 +152,7 @@ export default function App() {
             <HeroSection
               onOpenJadwal={() => handleNavigate('jadwal')}
               onOpenSyaratCalon={() => handleNavigate('syarat-calon')}
+              onOpenBerkasPersyaratan={() => handleNavigate('berkas-persyaratan')}
             />
             <TahapanRingkasSection
               onOpenJadwal={(stageIdx) => handleNavigate('jadwal', undefined, stageIdx)}

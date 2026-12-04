@@ -10,6 +10,11 @@ import {
   padTwoDigits,
 } from './countdown';
 import { buildCompactTahapanMilestones, stepSlideIndex } from './tahapan';
+import {
+  buildGoogleDriveDownloadUrl,
+  buildGoogleDrivePreviewUrl,
+  filterBerkasPersyaratan,
+} from './berkas';
 import { PILKADES_CONFIG } from '../data/pilkadesConfig';
 
 test('calculateCountdown returns accurate days, hours, minutes, seconds before Feb 11 2027', () => {
@@ -75,8 +80,9 @@ test('getInitials extracts clean initials from SK names', () => {
 });
 
 test('syaratCalon and dasarHukum match official Nganjuk 2027 requirements', () => {
-  assert.equal(PILKADES_CONFIG.syaratCalon.syaratUtama.length, 8);
-  assert.equal(PILKADES_CONFIG.syaratCalon.syaratKhusus.length, 7);
+  assert.equal(PILKADES_CONFIG.syaratCalon.syaratUtama.length, 13);
+  assert.equal(PILKADES_CONFIG.syaratCalon.kelengkapanAdministrasi.length, 13);
+  assert.equal(PILKADES_CONFIG.syaratCalon.syaratKhusus.length, 8);
   assert.equal(PILKADES_CONFIG.dasarHukum.length, 12);
   assert.equal(PILKADES_CONFIG.dasarHukum[0].huruf, 'a');
   assert.equal(PILKADES_CONFIG.dasarHukum[11].huruf, 'l');
@@ -97,10 +103,30 @@ test('pengumumanUtama and stepSlideIndex support official registration slide and
   const first = PILKADES_CONFIG.pengumumanUtama[0];
   assert.equal(first.label, 'PENGUMUMAN RESMI PANITIA PILKADES');
   assert.equal(first.tanggalPelaksanaan, '7 – 17 Desember 2026');
+  assert.equal(first.ctaSekunderLabel, 'Unduh Berkas Pendaftaran');
 
   assert.equal(stepSlideIndex(0, 'next', 1), 0);
   assert.equal(stepSlideIndex(0, 'prev', 1), 0);
   assert.equal(stepSlideIndex(0, 'next', 3), 1);
   assert.equal(stepSlideIndex(2, 'next', 3), 0);
   assert.equal(stepSlideIndex(0, 'prev', 3), 2);
+});
+
+test('berkasPersyaratan provides 14 official Google Drive files and automatic download URLs', () => {
+  const docs = PILKADES_CONFIG.berkasPersyaratan;
+  assert.equal(docs.length, 14);
+  assert.equal(docs[0].kode, '1');
+  assert.equal(
+    buildGoogleDriveDownloadUrl(docs[0].driveFileId),
+    'https://drive.google.com/uc?export=download&id=1iC4esriskG8UKtg0dkcdYuqbaoFgwa6X'
+  );
+  assert.equal(
+    buildGoogleDrivePreviewUrl(docs[0].driveFileId),
+    'https://drive.google.com/file/d/1iC4esriskG8UKtg0dkcdYuqbaoFgwa6X/view'
+  );
+
+  assert.equal(filterBerkasPersyaratan(docs, 'umum', '').length, 6);
+  assert.equal(filterBerkasPersyaratan(docs, 'jabatan', '').length, 3);
+  assert.equal(filterBerkasPersyaratan(docs, 'profesi', '').length, 5);
+  assert.equal(filterBerkasPersyaratan(docs, 'semua', 'permohonan').length, 2);
 });

@@ -13,7 +13,7 @@ export function DasarHukumPage({
   onOpenJadwal,
   onOpenSyaratCalon,
 }: DasarHukumPageProps) {
-  const { dasarHukum, identitas, judulDasarHukum, subjudulDasarHukum } = PILKADES_CONFIG;
+  const { dasarHukum, identitas, judulDasarHukum } = PILKADES_CONFIG;
   const [kategoriFilter, setKategoriFilter] = useState<'semua' | KategoriDasarHukum>('semua');
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -64,9 +64,6 @@ export function DasarHukumPage({
             <h1 className="mt-3 text-3xl font-bold leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl">
               {judulDasarHukum}
             </h1>
-            <p className="mt-4 text-base leading-relaxed text-slate-200 sm:text-lg">
-              {subjudulDasarHukum}
-            </p>
           </div>
 
           <div className="mt-7 flex flex-wrap items-center gap-3">

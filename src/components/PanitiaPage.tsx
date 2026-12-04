@@ -91,11 +91,6 @@ export function PanitiaPage({ onBackHome, onOpenJadwal, onOpenDasarHukum }: Pani
             <h1 className="mt-3 text-3xl font-bold leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl">
               Susunan &amp; Daftar Panitia Pilkades
             </h1>
-            <p className="mt-4 text-base leading-relaxed text-slate-200 sm:text-lg">
-              Susunan pengurus inti dan seksi pelaksana Pemilihan Kepala {identitas.namaDesa}{' '}
-              {identitas.namaKecamatan} {identitas.namaKabupaten} Tahun {identitas.tahunPemilihan}{' '}
-              berdasarkan {identitas.dasarHukumSingkat}.
-            </p>
           </div>
 
           <div className="mt-7 flex flex-wrap items-center gap-3">

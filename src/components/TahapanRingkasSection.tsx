@@ -163,7 +163,8 @@ export function TahapanRingkasSection({
             TAHAPAN PILKADES DESA NGRINGIN {PILKADES_CONFIG.identitas.tahunPemilihan}
           </h2>
           <p className="mt-2.5 text-sm leading-relaxed text-slate-600 sm:text-base">
-            Ringkasan alur pelaksanaan Pemilihan Kepala Desa Serentak Gelombang II Kabupaten Nganjuk.
+            Ringkasan alur pelaksanaan Pemilihan Kepala Desa Serentak Gelombang II Kabupaten Nganjuk
+            mulai dari pembentukan panitia hingga pelantikan.
           </p>
 
           {/* Legenda Status Ringkas */}
@@ -199,8 +200,6 @@ export function TahapanRingkasSection({
               <div key={rowIdx}>
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3 lg:grid-cols-5 lg:gap-x-4 lg:gap-y-2">
                   {row.map((item, colIdx) => {
-                    const isActive = item.status === 'berlangsung';
-                    const isDone = item.status === 'selesai';
                     const isPendaftaran = item.id === 'ringkas-06';
                     const showRightArrow = colIdx < row.length - 1;
                     const isLastOverall = rowIdx === rows.length - 1 && colIdx === row.length - 1;
@@ -214,16 +213,8 @@ export function TahapanRingkasSection({
                           }
                           className="group flex h-full w-full flex-row items-center gap-4 rounded-xl border border-transparent bg-transparent px-1.5 py-2 text-left transition-colors hover:bg-slate-50/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B1F3A] lg:flex-col lg:items-center lg:p-2.5 lg:text-center"
                         >
-                          {/* Ikon Kotak + Lencana Status */}
-                          <div
-                            className={`relative flex h-13 w-13 shrink-0 items-center justify-center rounded-xl border transition-colors lg:h-12 lg:w-12 ${
-                              isActive
-                                ? 'border-[#C59B27] bg-[#0B1F3A] text-[#FDE68A] shadow-xs'
-                                : isDone
-                                ? 'border-emerald-200 bg-emerald-50 text-emerald-700 group-hover:border-emerald-300'
-                                : 'border-slate-200 bg-white text-[#0B1F3A] shadow-2xs group-hover:border-slate-300 group-hover:bg-slate-50'
-                            }`}
-                          >
+                          {/* Ikon Kotak Seragam + Lencana Status di Pojok Atas */}
+                          <div className="relative flex h-13 w-13 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-[#0B1F3A] shadow-2xs transition-colors group-hover:border-slate-300 group-hover:bg-slate-50 lg:h-12 lg:w-12">
                             <MilestoneIcon iconKey={item.icon} />
                             <CornerStatusIndicator status={item.status} />
                           </div>
