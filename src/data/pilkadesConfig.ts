@@ -21,6 +21,7 @@ export interface PengumumanSlide {
   judul: string;
   tanggalPelaksanaan: string;
   tempatDanJam: string;
+  jamPendaftaran?: string[];
   ctaUtamaLabel: string;
   ctaSekunderLabel: string;
 }
@@ -181,7 +182,11 @@ export const PILKADES_CONFIG = {
       judul: 'Pendaftaran Bakal Calon Kepala Desa Ngringin Tahun 2027',
       tanggalPelaksanaan: '7 – 17 Desember 2026',
       tempatDanJam:
-        'Sekretariat Panitia Pilkades (Kantor Desa Ngringin, Jl. Merdeka Timur No. 54) · Pukul 08.00 – 14.00 WIB',
+        'Sekretariat Panitia Pilkades (Kantor Desa Ngringin, Jl. Merdeka Timur No. 54)',
+      jamPendaftaran: [
+        'Senin – Jumat: Pukul 08.00 – 14.00 WIB',
+        'Hari Terakhir (17 Desember 2026): Pukul 08.00 – 23.59 WIB',
+      ],
       ctaUtamaLabel: 'Lihat Syarat Pendaftaran',
       ctaSekunderLabel: 'Unduh Berkas Pendaftaran',
     },
@@ -372,7 +377,7 @@ export const PILKADES_CONFIG = {
           namaSubTahapan: 'Pendaftaran Bakal Calon',
           rentangTanggal: '7 – 17 Desember 2026 (9 hari kerja)',
           keterangan:
-            'Dibuka selama 9 hari kerja di Sekretariat Panitia (dapat diperpanjang jika pendaftar kurang dari 2 orang).',
+            'Dibuka selama 9 hari kerja di Sekretariat Panitia pada hari Senin – Jumat pukul 08.00 – 14.00 WIB, dan khusus hari terakhir 17 Desember 2026 pukul 08.00 – 23.59 WIB (dapat diperpanjang jika pendaftar kurang dari 2 orang).',
           status: 'akan_datang',
         },
         {

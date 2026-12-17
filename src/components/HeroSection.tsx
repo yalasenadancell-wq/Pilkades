@@ -3,6 +3,7 @@ import {
   CalendarDays,
   ChevronLeft,
   ChevronRight,
+  Clock,
   Download,
   FileCheck2,
   MapPin,
@@ -142,19 +143,22 @@ export function HeroSection({
                           className="mt-1 h-4 w-4 shrink-0 text-[#D4AF37]"
                           aria-hidden="true"
                         />
-                        <span>
-                          {slide.tempatDanJam.includes(' · Pukul ') ? (
-                            <>
-                              {slide.tempatDanJam.split(' · Pukul ')[0]}{' '}
-                              <span className="inline-block whitespace-nowrap font-medium text-amber-100">
-                                · Pukul {slide.tempatDanJam.split(' · Pukul ')[1]}
-                              </span>
-                            </>
-                          ) : (
-                            slide.tempatDanJam
-                          )}
-                        </span>
+                        <span>{slide.tempatDanJam}</span>
                       </p>
+
+                      {slide.jamPendaftaran && slide.jamPendaftaran.length > 0 && (
+                        <div className="mt-2.5 flex items-start gap-2 text-sm leading-relaxed text-amber-100 sm:text-base">
+                          <Clock
+                            className="mt-1 h-4 w-4 shrink-0 text-[#D4AF37]"
+                            aria-hidden="true"
+                          />
+                          <ul className="space-y-1 font-medium">
+                            {slide.jamPendaftaran.map((jadwalBaris, jIdx) => (
+                              <li key={jIdx}>{jadwalBaris}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
                     </div>
 
                     <div className="mt-7 grid grid-cols-1 gap-3 sm:inline-grid sm:grid-cols-2 sm:gap-4">
