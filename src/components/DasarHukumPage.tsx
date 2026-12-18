@@ -53,7 +53,10 @@ export function DasarHukumPage({
 
             <span className="inline-flex items-center gap-2 text-xs font-medium text-amber-200 sm:text-sm">
               <Scale className="h-4 w-4 text-[#D4AF37]" aria-hidden="true" />
-              <span>{dasarHukum.length} Regulasi &amp; Surat Resmi (a – l)</span>
+              <span>
+                {dasarHukum.length} Regulasi &amp; Surat Resmi (a –{' '}
+                {dasarHukum[dasarHukum.length - 1]?.huruf ?? 'm'})
+              </span>
             </span>
           </div>
 

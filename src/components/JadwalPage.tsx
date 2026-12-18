@@ -122,7 +122,7 @@ export function JadwalPage({
               className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-white/25 bg-white/10 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
             >
               <Scale className="h-4 w-4 shrink-0 text-[#FDE68A]" aria-hidden="true" />
-              <span>Baca 12 Dasar Hukum</span>
+              <span>Baca {PILKADES_CONFIG.dasarHukum.length} Dasar Hukum</span>
             </button>
           </div>
         </div>

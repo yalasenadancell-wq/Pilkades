@@ -889,7 +889,11 @@ export const PILKADES_CONFIG = {
         nomor: '08',
         profesi: 'Anggota BPD & Pengurus LKD',
         ketentuan:
-          'Anggota BPD atau pengurus Lembaga Kemasyarakatan Desa yang mencalonkan diri sebagai Calon Kepala Desa wajib menyatakan berhenti sementara terhitung sejak ditetapkan sebagai Calon Kepala Desa sampai dengan penetapan Calon terpilih.',
+          'Ketentuan khusus bagi unsur Anggota BPD dan Pengurus Lembaga Kemasyarakatan Desa (LKD):',
+        subPoin: [
+          'a. Anggota BPD: Boleh mendaftar dengan melampirkan Surat Pernyataan bermeterai Rp 10.000 bersedia mengundurkan diri/diberhentikan secara tetap apabila resmi ditetapkan sebagai Calon Kepala Desa pada 22 Januari 2027.',
+          'b. Pengurus Lembaga Kemasyarakatan Desa (LKD): Wajib menyatakan berhenti sementara terhitung sejak ditetapkan sebagai Calon Kepala Desa sampai dengan penetapan Calon terpilih.',
+        ],
       },
     ] satisfies SyaratKhususItem[],
   },
@@ -1157,6 +1161,14 @@ export const PILKADES_CONFIG = {
       tingkat: 'Surat Edaran Bupati Nganjuk',
       judulPeraturan:
         'SE Bupati Nganjuk Nomor 400.10.2/4027/411.000/2026 tentang Persyaratan Bagi Calon Kepala Desa Dalam Pemilihan Kepala Desa Serentak Gelombang II Tahun 2027 Kabupaten Nganjuk.',
+    },
+    {
+      id: 'hukum-m',
+      huruf: 'm',
+      kategori: 'peraturan',
+      tingkat: 'Peraturan Bupati · Kabupaten Nganjuk',
+      judulPeraturan:
+        'Peraturan Bupati Nganjuk Nomor 45 Tahun 2026 tentang Pemilihan, Pengangkatan, dan Pemberhentian Kepala Desa.',
     },
   ] satisfies DasarHukumItem[],
 };

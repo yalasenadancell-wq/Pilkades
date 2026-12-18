@@ -83,9 +83,15 @@ test('syaratCalon and dasarHukum match official Nganjuk 2027 requirements', () =
   assert.equal(PILKADES_CONFIG.syaratCalon.syaratUtama.length, 13);
   assert.equal(PILKADES_CONFIG.syaratCalon.kelengkapanAdministrasi.length, 13);
   assert.equal(PILKADES_CONFIG.syaratCalon.syaratKhusus.length, 8);
-  assert.equal(PILKADES_CONFIG.dasarHukum.length, 12);
+  assert.ok(
+    PILKADES_CONFIG.syaratCalon.syaratKhusus[7].subPoin?.[0].includes('22 Januari 2027')
+  );
+  assert.equal(PILKADES_CONFIG.dasarHukum.length, 13);
   assert.equal(PILKADES_CONFIG.dasarHukum[0].huruf, 'a');
-  assert.equal(PILKADES_CONFIG.dasarHukum[11].huruf, 'l');
+  assert.equal(PILKADES_CONFIG.dasarHukum[12].huruf, 'm');
+  assert.ok(
+    PILKADES_CONFIG.dasarHukum[12].judulPeraturan.includes('Nomor 45 Tahun 2026')
+  );
 });
 
 test('buildCompactTahapanMilestones maps 15 synced milestones across 5 stages', () => {
